@@ -84,6 +84,10 @@ public final class OrderService {
         return requireOrder(id);
     }
 
+    void markPaid(Order order) {
+        state.orders.put(order.id(), order.transitionTo(OrderStatus.PAID));
+    }
+
     public void advanceOrder(int id, OrderStatus status) {
         users.requireAdmin();
         Rules.require(
