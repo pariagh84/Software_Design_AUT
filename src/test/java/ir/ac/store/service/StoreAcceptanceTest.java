@@ -84,6 +84,15 @@ class StoreAcceptanceTest {
     }
 
     @Test
+    void blankPasswordCannotCreateAnUnusableAccount() {
+        assertThrows(DomainException.class,
+                () -> app.users().register("Blank", "blank@example.test", "        "));
+        app.users().register("Blank", "blank@example.test", "Password1!");
+        app.users().login("blank@example.test", "Password1!");
+        assertEquals("Blank", app.users().profile().name());
+    }
+
+    @Test
     void us01RegistrationNormalizesContactAndCreatesCart() {
         UserProfile user = app.users().register("Carol", " CAROL@EXAMPLE.TEST ", "Password3!");
         assertEquals("carol@example.test", user.contact().value());
