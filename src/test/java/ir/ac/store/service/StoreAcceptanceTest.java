@@ -487,7 +487,7 @@ class StoreAcceptanceTest {
                 new StoreApplication(
                         new Pbkdf2PasswordHasher(),
                         (contact, token) -> {},
-                        (id, amount) -> new GatewayReceipt(id, amount, "SAME-REFERENCE", true),
+                        (id, amount) -> new GatewayReceipt(id, amount, id == 1 ? "SAME-REFERENCE" : " SAME-REFERENCE ", true),
                         clock);
         app.seedDemoData("Admin123!");
         app.users().register("Alice", "alice@example.test", "Password1!");

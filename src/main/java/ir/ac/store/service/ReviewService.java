@@ -12,19 +12,19 @@ public final class ReviewService {
     private final StoreState state;
     private final UserService users;
     private final ProductService products;
-    private final OrderService orders;
+    private final PurchaseHistory purchases;
     private final Clock clock;
 
     ReviewService(
             StoreState state,
             UserService users,
             ProductService products,
-            OrderService orders,
+            PurchaseHistory purchases,
             Clock clock) {
         this.state = state;
         this.users = users;
         this.products = products;
-        this.orders = orders;
+        this.purchases = purchases;
         this.clock = clock;
     }
 
@@ -41,7 +41,7 @@ public final class ReviewService {
         User user = users.requireUser();
         products.requireProduct(productId);
         Rules.require(
-                orders.hasPurchased(user.id(), productId),
+                purchases.hasPurchased(user.id(), productId),
                 "فقط خریدار محصول می‌تواند نظر یا امتیاز بدهد");
         Review previous =
                 state.reviews.values().stream()

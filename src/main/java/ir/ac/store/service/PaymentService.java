@@ -11,13 +11,12 @@ import java.util.List;
 
 /** The only service allowed to mark an order PAID. */
 public final class PaymentService {
-    private final StoreState state;
+    private final PaymentLedger ledger = new PaymentLedger();
     private final OrderService orders;
     private final PaymentGateway gateway;
     private final Clock clock;
 
-    PaymentService(StoreState state, OrderService orders, PaymentGateway gateway, Clock clock) {
-        this.state = state;
+    PaymentService(OrderService orders, PaymentGateway gateway, Clock clock) {
         this.orders = orders;
         this.gateway = gateway;
         this.clock = clock;
@@ -32,40 +31,15 @@ public final class PaymentService {
         Order order = orders.details(orderId);
         Rules.require(order.status() == OrderStatus.PENDING_PAYMENT, "سفارش قابل پرداخت نیست");
         GatewayReceipt receipt = gateway.charge(order.id(), order.total());
-        boolean isReceiptValid = isValidReceipt(receipt, order);
-        String reference = isReceiptValid ? receipt.reference() : "FAILED-" + state.nextPaymentId;
-        Payment payment =
-                new Payment(
-                        state.nextPaymentId,
-                        order.id(),
-                        order.total(),
-                        isReceiptValid ? PaymentStatus.VERIFIED : PaymentStatus.FAILED,
-                        reference,
-                        clock.instant());
-        state.payments.put(payment.id(), payment);
-        state.nextPaymentId++;
-        if (isReceiptValid) {
-            state.orders.put(order.id(), order.transitionTo(OrderStatus.PAID));
-            state.successfulReferences.add(reference);
+        Payment payment = ledger.record(order, receipt, clock.instant());
+        if (payment.status() == PaymentStatus.VERIFIED) {
+            orders.markPaid(order);
         }
         return payment;
     }
 
-    private boolean isValidReceipt(GatewayReceipt receipt, Order order) {
-        return receipt != null
-                && receipt.verified()
-                && receipt.orderId() == order.id()
-                && order.total().equals(receipt.amount())
-                && receipt.reference() != null
-                && !receipt.reference().isBlank()
-                && receipt.reference().length() <= 120
-                && !state.successfulReferences.contains(receipt.reference());
-    }
-
     public List<Payment> history(int orderId) {
         orders.details(orderId);
-        return state.payments.values().stream()
-                .filter(payment -> payment.orderId() == orderId)
-                .toList();
+        return ledger.history(orderId);
     }
 }

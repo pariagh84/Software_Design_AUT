@@ -23,8 +23,8 @@ public final class StoreApplication {
         products = new ProductService(state, users, clock);
         carts = new CartService(state, users, products);
         orders = new OrderService(state, users, products, carts, clock);
-        payments = new PaymentService(state, orders, gateway, clock);
-        reviews = new ReviewService(state, users, products, orders, clock);
+        payments = new PaymentService(orders, gateway, clock);
+        reviews = new ReviewService(state, users, products, orders::hasPurchased, clock);
         state.categories.put(1, new Category(1, "کتاب", true));
         state.categories.put(2, new Category(2, "کالای دیجیتال", true));
     }
