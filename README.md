@@ -1,60 +1,134 @@
-# فروشگاه آنلاین
+# Online Store — Software Design Project
 
-فروشگاهی با رابط کنسولی فارسی که مسیر خرید را از جست‌وجوی کالا تا تحویل سفارش پوشش می‌دهد. مشتری می‌تواند قیمت و موجودی را ببیند، سفارش ثبت کند و بعد از خرید به محصول امتیاز بدهد. مدیر، کاتالوگ، موجودی و وضعیت ارسال را مدیریت می‌کند.
+A console-based online store developed as a software design course project. The application demonstrates core e-commerce workflows, object-oriented design, business rules, and automated testing.
 
-**Java 17+** · **Maven** · **JUnit 5** · **مبلغ‌ها به ریال**
+## Project Overview
 
-[سند طراحی فاز دوم](docs/phase-two-design.pdf) · [نمودارهای UML](docs/uml/) · [داستان‌های دامنه](docs/domain-stories-fa.md)
+The project includes:
+- 36 user stories
+- 49 main Java source files
+- 45 automated tests
+- In-memory data storage
 
-## اولین خرید
+All application data is stored in memory and is lost when the program terminates.
 
-1. برنامه را اجرا کن، از منوی **حساب** یک مشتری ثبت کن، وارد شو و یک نشانی بساز.
-2. از **محصولات** کتاب طراحی نرم‌افزار را پیدا کن. شناسهٔ آن را در منوی **سبد** وارد کن و دو نسخه اضافه کن.
-3. در **سفارش و پرداخت** نشانی را انتخاب کن. مبلغ سفارش ۵٬۰۰۰٬۰۰۰ ریال است و موجودی کتاب از ۸ به ۶ می‌رسد.
-4. با شناسهٔ همان سفارش پرداخت کن. درگاه نمایشی بار اول پاسخ ناموفق می‌دهد. بار دوم پرداخت تأیید می‌شود. هر دو تلاش را در **سابقهٔ پرداخت** می‌بینی.
+## Requirements
 
-| بخش | امکانات |
-| --- | --- |
-| حساب | ثبت‌نام، ورود، بازیابی رمز یک‌بارمصرف، پروفایل و نشانی پیش‌فرض |
-| کاتالوگ و سبد | جست‌وجو، فیلتر و مرتب‌سازی، تغییر تعداد و محاسبهٔ جمع با قیمت جاری |
-| سفارش | ثبت قیمت و نشانی در لحظهٔ خرید، رزرو موجودی و آزادسازی آن با لغو سفارش در انتظار پرداخت |
-| پرداخت و بازخورد | تاریخچهٔ تلاش‌ها، جلوگیری از تأیید دوباره و ثبت نظر یا امتیاز توسط خریدار |
-| مدیریت | ویرایش کالا، پیگیری تغییر موجودی و ثبت ارسال و تحویل |
+- Java Development Kit (JDK) 17 or later
+- Apache Maven
+- UTF-8 support
 
-## اجرا
+## Getting Started
 
-در **IntelliJ IDEA** پوشهٔ پروژه را باز کن، پروژهٔ Maven را بارگذاری کن و Project SDK را روی JDK 17 یا بالاتر قرار بده. سپس پیکربندی **Online Store** یا متد اصلی کلاس `ir.ac.store.Main` را اجرا کن.
+### Open in IntelliJ IDEA
 
-**بستهٔ آماده** از ریشهٔ مخزن با Java 17 یا بالاتر اجرا می‌شود.
+1. Open the project directory or select its `pom.xml` file.
+2. Import the project as a Maven project.
+3. Set the Project SDK to JDK 17 or later.
+4. Run the `Online Store` configuration or execute `ir.ac.store.Main.main()`.
 
-```sh
-java -jar dist/online-store-1.0.0.jar
+### Build and Test
+
+Run the following command from the project root:
+
+```bash
+mvn clean verify
 ```
 
-**ساخت از سورس و اجرای آزمون‌ها**
+To run the generated JAR:
 
-```sh
-mvn clean verify
+```bash
 java -jar target/online-store-1.0.0.jar
 ```
 
-برای اجرای سورس با JDK و بدون Maven، در macOS یا Linux از `sh run.sh` و در Windows از `run.bat` استفاده کن.
+The first Maven build requires an internet connection to download build plugins and JUnit. The application itself has no external runtime dependencies.
 
-> **محیط نمایشی** — داده‌ها در حافظهٔ یک نشست نگهداری می‌شوند. پرداخت محلی است و کد بازیابی در کنسول نمایش داده می‌شود. برای دیدن منوی مدیریت با حساب نمونهٔ `admin@store.test` و رمز `Admin123!` وارد شو.
+### Run Without Maven
 
-## معماری و فایل‌ها
+On macOS or Linux, run:
 
-| مسیر | مسئولیت |
-| --- | --- |
-| [model](src/main/java/ir/ac/store/model/) | موجودیت‌ها و مقادیر دامنه، اعتبارسنجی و گذارهای مجاز سفارش |
-| [service](src/main/java/ir/ac/store/service/) | هماهنگی خرید، کنترل مالکیت، ثبت تلاش‌های پرداخت و قرارداد درگاه |
-| [cli](src/main/java/ir/ac/store/cli/) | منوهای فارسی، دریافت ورودی و نمایش نتیجه |
-| [آزمون‌ها](src/test/java/ir/ac/store/) | سناریوهای پذیرش فروشگاه و تعامل با کنسول |
-| [طراحی](docs/) | مدل دامنه، ردگیری داستان‌ها، نمودارهای قابل ویرایش و سند طراحی |
+```bash
+./run.sh
+```
 
-## اعضای گروه
+On Windows, run:
 
-| نام و نام خانوادگی | شمارهٔ دانشجویی |
-| --- | --- |
-| پریا قره خانی | 40313429 |
-| ملیکا طاهری صوفی | 40113017 |
+```bash
+run.bat
+```
+
+Both scripts require JDK 17 or later.
+
+To run the packaged JAR included in the distribution directory:
+
+```bash
+java -jar dist/online-store-1.0.0.jar
+```
+
+## Demo Data
+
+A sample administrator account is provided:
+
+- Email: `admin@store.test`
+- Password: `Admin123!`
+
+Customers can register through the account menu and then log in. Public registration does not create administrator accounts.
+
+Sample products:
+
+| Product | Price | Initial Stock |
+|---|---:|---:|
+| Book | 2,500,000 IRR | 8 |
+| Keyboard | 4,800,000 IRR | 5 |
+
+## Application Menus
+
+1. **Account:** Registration, login, logout, password recovery, profile management, and address management.
+2. **Products:** Product listings, details, search, filtering, sorting, and categories.
+3. **Shopping Cart:** Add items, view the cart, update quantities, remove items, clear the cart, and preview checkout.
+4. **Orders and Payments:** Select an address, place orders, make payments, view order history and details, review payment attempts, and cancel unpaid orders.
+5. **Reviews:** Submit written reviews and ratings, and view public reviews.
+6. **Administration:** Manage inventory and stock history, create/edit/deactivate products, and manage orders.
+7. **Exit:** Terminate the application.
+
+## Important Business Rules
+
+- All monetary values are represented as integer amounts in Iranian rials (IRR).
+- Shipping fees, taxes, and discounts are zero in this version and are outside the required user stories.
+- The shopping cart uses current product prices.
+- An order preserves the product names, prices, and delivery address as they were when the order was placed.
+- Placing an order reserves the available stock. Successful payment does not deduct the stock a second time.
+- Failed payments can be retried.
+- Cancelling an order that is awaiting payment releases its reserved stock.
+- Stock reservations do not expire automatically.
+- "Most popular" refers to the highest number of review records submitted by customers who purchased the product.
+- "Highest rated" refers to the highest average review score.
+
+## Explicit Simulations and Limitations
+
+- The payment gateway is simulated locally: the first payment attempt for each order fails, and the second succeeds. No real bank connection or money transfer takes place.
+- Password recovery codes are displayed in the console. No real email or SMS messages are sent.
+- Recovery codes expire after ten minutes and can only be used once.
+- The demonstration administrator account and local communication mechanisms are not suitable for production use.
+- Password input may be visible when running the application through an IDE console. In a real terminal, `Console.readPassword` is used when available.
+- The application is single-threaded and supports a single session.
+- Closing the application deletes all in-memory data.
+
+## Documentation and Evidence
+
+- `docs/glossary-fa.md` — Standardized names and responsibilities of project types.
+- `docs/traceability-fa.md` — Mapping of the 36 user stories to methods and menu flows.
+- `docs/class-catalog.md` — Catalog of members extracted from compiled classes.
+- `docs/domain-model.mmd` — Domain relationships and multiplicities.
+- `evidence/` — Build reports, JUnit results, shopping workflow input/output, and an IntelliJ screenshot.
+
+## Code Conventions
+
+- Package names use lowercase letters.
+- Class names use `UpperCamelCase`.
+- Methods and variables use `lowerCamelCase`.
+- Constants use `UPPER_SNAKE_CASE`.
+- Indentation uses four spaces.
+- Braces follow the K&R style.
+- Imports are explicit.
+- Methods are kept focused, with separate responsibilities for displaying information and validating payment receipts.
