@@ -1,0 +1,3 @@
+Model -> Service/CLI: 0 forbidden dependencies
+Service -> CLI: 0 forbidden dependencies
+Main Java source files: 49

@@ -1,0 +1,8 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Online Store" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="ir.ac.store.Main" />
+    <module name="online-store" />
+    <option name="VM_PARAMETERS" value="-Dfile.encoding=UTF-8" />
+    <method v="2"><option name="Make" enabled="true" /></method>
+  </configuration>
+</component>

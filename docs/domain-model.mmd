@@ -1,0 +1,22 @@
+classDiagram
+    User "1" --> "1" ShoppingCart : owns
+    User "1" *-- "0..*" Address : saved addresses
+    Category "1" <-- "0..*" Product : categoryId
+    ShoppingCart "1" *-- "0..*" CartItem : items
+    CartItem "0..*" --> "1" Product : productId
+    User "1" <-- "0..*" Order : userId
+    Order "1" *-- "1..*" OrderItem : items
+    Order "1" *-- "1" Address : frozen shipping address
+    OrderItem "0..*" --> "1" Product : historical productId
+    Order "1" <-- "0..*" Payment : orderId
+    Product "1" <-- "0..*" Review : productId
+    User "1" <-- "0..*" Review : userId
+    Product "1" <-- "0..*" InventoryChange : productId
+    Product --> Money : price
+    CartItem --> Quantity
+    OrderItem --> Quantity
+    OrderItem --> Money : unitPrice
+    User --> Contact
+    User --> Role
+    Order --> OrderStatus
+    Payment --> PaymentStatus
