@@ -14,19 +14,29 @@ final class PaymentLedger {
     private final List<Payment> attempts = new ArrayList<>();
     private final Set<String> verifiedReferences = new HashSet<>();
 
-    Payment record(Order order, GatewayReceipt receipt, Instant at) {
-        int id = attempts.size() + 1;
-        boolean verified = matchesOrder(receipt, order)
-                && !verifiedReferences.contains(receipt.reference().trim());
-        Payment payment = new Payment(id, order.id(), order.total(),
-                verified ? PaymentStatus.VERIFIED : PaymentStatus.FAILED,
-                verified ? receipt.reference() : "FAILED-" + id, at);
-        attempts.add(payment);
-        if (verified) {
-            verifiedReferences.add(payment.reference());
-        }
-        return payment;
+    
+Payment record(Order order, GatewayReceipt receipt, Instant at) {
+    int id = attempts.size() + 1;
+
+    String reference = receipt.reference() == null
+            ? null
+            : receipt.reference().trim();
+
+    boolean verified = matchesOrder(receipt, order)
+            && !verifiedReferences.contains(reference);
+
+    Payment payment = new Payment(id, order.id(), order.total(),
+            verified ? PaymentStatus.VERIFIED : PaymentStatus.FAILED,
+            verified ? reference : "FAILED-" + id, at);
+
+    attempts.add(payment);
+
+    if (verified) {
+        verifiedReferences.add(reference);
     }
+
+    return payment;
+}
 
     List<Payment> history(int orderId) {
         return attempts.stream().filter(payment -> payment.orderId() == orderId).toList();
