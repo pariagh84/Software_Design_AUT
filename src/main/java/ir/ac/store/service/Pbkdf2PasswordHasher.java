@@ -23,6 +23,7 @@ public final class Pbkdf2PasswordHasher implements PasswordHasher {
     public String hash(String password) {
         Rules.require(
                 password != null
+                        && !password.isBlank()
                         && password.length() >= MIN_PASSWORD_LENGTH
                         && password.length() <= MAX_PASSWORD_LENGTH,
                 "رمز باید بین ۸ تا ۱۲۸ نویسه باشد");

@@ -84,6 +84,15 @@ class StoreAcceptanceTest {
     }
 
     @Test
+    void blankPasswordCannotCreateAnUnusableAccount() {
+        assertThrows(DomainException.class,
+                () -> app.users().register("Blank", "blank@example.test", "        "));
+        app.users().register("Blank", "blank@example.test", "Password1!");
+        app.users().login("blank@example.test", "Password1!");
+        assertEquals("Blank", app.users().profile().name());
+    }
+
+    @Test
     void us01RegistrationNormalizesContactAndCreatesCart() {
         UserProfile user = app.users().register("Carol", " CAROL@EXAMPLE.TEST ", "Password3!");
         assertEquals("carol@example.test", user.contact().value());
@@ -487,7 +496,7 @@ class StoreAcceptanceTest {
                 new StoreApplication(
                         new Pbkdf2PasswordHasher(),
                         (contact, token) -> {},
-                        (id, amount) -> new GatewayReceipt(id, amount, "SAME-REFERENCE", true),
+                        (id, amount) -> new GatewayReceipt(id, amount, id == 1 ? "SAME-REFERENCE" : " SAME-REFERENCE ", true),
                         clock);
         app.seedDemoData("Admin123!");
         app.users().register("Alice", "alice@example.test", "Password1!");
