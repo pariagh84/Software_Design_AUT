@@ -6,11 +6,16 @@ A console-based online store developed as a software design course project. The 
 
 The project includes:
 - 36 user stories
-- 49 main Java source files
-- 45 automated tests
+- 51 main Java source files
+- 50 automated tests
 - In-memory data storage
 
 All application data is stored in memory and is lost when the program terminates.
+
+## Team Members
+
+- Paria Gharakhani - Github: @pariagh84
+- Melika Taheri Soufi - Github: @sooofi2004
 
 ## Requirements
 
