@@ -23,10 +23,9 @@ public record Product(
         Rules.require(
                 price != null && stock >= 0 && createdAt != null, "قیمت یا موجودی نامعتبر است");
         Rules.require(images != null, "فهرست تصاویر نامعتبر است");
-        images = List.copyOf(images);
-        for (String image : images) {
-            Rules.text(image, "نشانی تصویر", 1000);
-        }
+        images = images.stream()
+                .map(image -> Rules.text(image, "نشانی تصویر", 1000))
+                .toList();
     }
 
     public Product withStock(int value) {
