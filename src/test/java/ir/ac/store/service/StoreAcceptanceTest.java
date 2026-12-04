@@ -674,6 +674,27 @@ class StoreAcceptanceTest {
     }
 
     @Test
+    void stockUpdateCannotMakePendingReservationReleaseOverflow() {
+        Order order = checkout(2);
+
+        admin();
+        int historyBefore = app.products().inventoryHistory().size();
+
+        assertThrows(
+                DomainException.class,
+                () -> app.products().changeStock(
+                        1, Integer.MAX_VALUE, "inventory audit"));
+
+        assertEquals(6, app.products().details(1).stock());
+        assertEquals(historyBefore, app.products().inventoryHistory().size());
+
+        alice();
+        app.orders().cancel(order.id());
+
+        assertEquals(8, app.products().details(1).stock());
+    }
+
+    @Test
     void immutableSnapshotsPreventRepresentationExposure() {
         Order order = checkout(2);
         assertThrows(UnsupportedOperationException.class, () -> order.items().clear());
