@@ -4,6 +4,7 @@ import ir.ac.store.model.Category;
 import ir.ac.store.model.InventoryChange;
 import ir.ac.store.model.Money;
 import ir.ac.store.model.OrderItem;
+import ir.ac.store.model.OrderStatus;
 import ir.ac.store.model.Product;
 import ir.ac.store.model.ProductFilter;
 import ir.ac.store.model.Review;
@@ -201,10 +202,26 @@ public final class ProductService {
     public void changeStock(int id, int newStock, String reason) {
         User admin = users.requireAdmin();
         Product existingProduct = requireProduct(id);
-        Product updatedProduct = existingProduct.withStock(newStock);
+
         String validatedReason = Rules.text(reason, "دلیل تغییر", 200);
+
+        long reservedStock = state.orders.values().stream()
+                .filter(order -> order.status() == OrderStatus.PENDING_PAYMENT)
+                .flatMap(order -> order.items().stream())
+                .filter(item -> item.productId() == id)
+                .mapToLong(item -> item.quantity().value())
+                .sum();
+
+        Rules.require(
+                (long) newStock + reservedStock <= Integer.MAX_VALUE,
+                "با احتساب موجودی رزروشده، مقدار موجودی از محدوده عددی خارج می‌شود"
+        );
+
+        Product updatedProduct = existingProduct.withStock(newStock);
         state.products.put(id, updatedProduct);
-        recordStockChange(id, admin.id(), existingProduct.stock(), newStock, validatedReason);
+
+        recordStockChange(
+                id, admin.id(), existingProduct.stock(), newStock, validatedReason);
     }
 
     public List<InventoryChange> inventoryHistory() {

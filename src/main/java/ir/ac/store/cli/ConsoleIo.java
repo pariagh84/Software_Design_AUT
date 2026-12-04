@@ -42,7 +42,8 @@ public final class ConsoleIo {
             java.util.Arrays.fill(value, '\0');
             return password;
         }
-        return read(prompt + " (در کنسول IDE ورودی قابل مشاهده است)");
+        output.print(prompt + " (در کنسول IDE ورودی قابل مشاهده است): ");
+        return input.nextLine();
     }
 
     public int number(String prompt) {
