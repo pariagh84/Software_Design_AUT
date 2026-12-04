@@ -14,6 +14,7 @@ import ir.ac.store.model.User;
 
 import java.time.Clock;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -66,6 +67,14 @@ public final class ProductService {
         if (filter.categoryId() != null) {
             requireCategory(filter.categoryId());
         }
+        boolean needsReviewStats =
+                filter.minimumRating() != null
+                        || sort == SortOption.MOST_POPULAR
+                        || sort == SortOption.TOP_RATED;
+
+        Map<Integer, ReviewStats> reviewStats =
+                needsReviewStats ? aggregateReviewStats() : Map.of();
+
         String searchTerm = query.trim().toLowerCase(Locale.ROOT);
         return state.products.values().stream()
                 .filter(Product::active)
@@ -93,9 +102,12 @@ public final class ProductService {
                 .filter(
                         product ->
                                 filter.minimumRating() == null
-                                        || averageRating(product.id()) >= filter.minimumRating())
+                                        || reviewStats.getOrDefault(
+                                                        product.id(), EMPTY_REVIEW_STATS)
+                                                .averageRating()
+                                                >= filter.minimumRating())
                 .filter(product -> !filter.inStockOnly() || product.stock() > 0)
-                .sorted(comparator(sort).thenComparingInt(Product::id))
+                .sorted(comparator(sort, reviewStats).thenComparingInt(Product::id))
                 .toList();
     }
 
@@ -113,25 +125,73 @@ public final class ProductService {
                 .orElse(0.0);
     }
 
-    private int popularity(int productId) {
-        return state.reviews.values().stream()
-                .filter(review -> review.productId() == productId)
-                .mapToInt(review -> 1)
-                .sum();
+    private static final ReviewStats EMPTY_REVIEW_STATS =
+            new ReviewStats(0, 0, 0);
+
+    private Map<Integer, ReviewStats> aggregateReviewStats() {
+        Map<Integer, ReviewStats> stats = new HashMap<>();
+
+        for (Review review : state.reviews.values()) {
+            boolean hasRating = review.rating() != null;
+
+            ReviewStats current = new ReviewStats(
+                    1,
+                    hasRating ? review.rating() : 0,
+                    hasRating ? 1 : 0
+            );
+
+            stats.merge(review.productId(), current, ReviewStats::plus);
+        }
+
+        return stats;
     }
 
-    private Comparator<Product> comparator(SortOption option) {
+    private Comparator<Product> comparator(
+            SortOption option,
+            Map<Integer, ReviewStats> reviewStats) {
+
         return switch (option) {
-            case CHEAPEST -> Comparator.comparing(Product::price);
-            case MOST_EXPENSIVE -> Comparator.comparing(Product::price).reversed();
-            case NEWEST -> Comparator.comparing(Product::createdAt).reversed();
+            case CHEAPEST ->
+                    Comparator.comparing(Product::price);
+
+            case MOST_EXPENSIVE ->
+                    Comparator.comparing(Product::price).reversed();
+
+            case NEWEST ->
+                    Comparator.comparing(Product::createdAt).reversed();
+
             case MOST_POPULAR ->
-                    Comparator.<Product>comparingInt(product -> popularity(product.id()))
-                            .reversed();
+                    Comparator.<Product>comparingLong(
+                            product -> reviewStats.getOrDefault(
+                                    product.id(), EMPTY_REVIEW_STATS).reviewCount()
+                    ).reversed();
+
             case TOP_RATED ->
-                    Comparator.<Product>comparingDouble(product -> averageRating(product.id()))
-                            .reversed();
+                    Comparator.<Product>comparingDouble(
+                            product -> reviewStats.getOrDefault(
+                                    product.id(), EMPTY_REVIEW_STATS).averageRating()
+                    ).reversed();
         };
+    }
+
+    private record ReviewStats(
+            long reviewCount,
+            long ratingTotal,
+            long ratingCount) {
+
+        ReviewStats plus(ReviewStats other) {
+            return new ReviewStats(
+                    reviewCount + other.reviewCount,
+                    ratingTotal + other.ratingTotal,
+                    ratingCount + other.ratingCount
+            );
+        }
+
+        double averageRating() {
+            return ratingCount == 0
+                    ? 0.0
+                    : (double) ratingTotal / ratingCount;
+        }
     }
 
     public Product createProduct(

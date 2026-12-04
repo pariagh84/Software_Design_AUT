@@ -329,6 +329,50 @@ class StoreAcceptanceTest {
     }
 
     @Test
+    void reviewBasedSortingUsesPopularityAndAverageRatingCorrectly() {
+        purchase();
+        app.reviews().rateProduct(1, 3);
+
+        bob();
+        int addressId = app.users().addAddress(address("Shiraz"), true);
+
+        app.carts().addProduct(1, 1);
+        Order firstOrder = app.orders().checkout(addressId);
+        assertEquals(PaymentStatus.FAILED,
+                app.payments().pay(firstOrder.id()).status());
+        assertEquals(PaymentStatus.VERIFIED,
+                app.payments().pay(firstOrder.id()).status());
+
+        app.reviews().rateProduct(1, 1);
+
+        app.carts().addProduct(2, 1);
+        Order secondOrder = app.orders().checkout(addressId);
+        assertEquals(PaymentStatus.FAILED,
+                app.payments().pay(secondOrder.id()).status());
+        assertEquals(PaymentStatus.VERIFIED,
+                app.payments().pay(secondOrder.id()).status());
+
+        app.reviews().rateProduct(2, 5);
+
+        assertEquals(
+                1,
+                app.products().search(
+                        "", ProductFilter.all(), SortOption.MOST_POPULAR)
+                        .get(0).id()
+        );
+
+        assertEquals(
+                2,
+                app.products().search(
+                        "", ProductFilter.all(), SortOption.TOP_RATED)
+                        .get(0).id()
+        );
+
+        assertEquals(2.0, app.products().averageRating(1));
+        assertEquals(5.0, app.products().averageRating(2));
+    }
+
+    @Test
     void us13CategoriesAreNamedAndActive() {
         assertEquals(2, app.products().categories().size());
         assertTrue(
