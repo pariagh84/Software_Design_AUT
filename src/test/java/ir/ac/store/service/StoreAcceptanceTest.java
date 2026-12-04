@@ -695,6 +695,43 @@ class StoreAcceptanceTest {
     }
 
     @Test
+    void productImagePathsAreNormalizedBeforeStorage() {
+        Product product = new Product(
+                99,
+                "Test product",
+                "Test description",
+                Money.of("100"),
+                3,
+                1,
+                "Test brand",
+                List.of("  images/book.png  "),
+                true,
+                clock.instant()
+        );
+
+        assertEquals(
+                List.of("images/book.png"),
+                product.images()
+        );
+
+        assertThrows(
+                DomainException.class,
+                () -> new Product(
+                        100,
+                        "Test product",
+                        "Test description",
+                        Money.of("100"),
+                        3,
+                        1,
+                        "Test brand",
+                        List.of("   "),
+                        true,
+                        clock.instant()
+                )
+        );
+    }
+
+    @Test
     void immutableSnapshotsPreventRepresentationExposure() {
         Order order = checkout(2);
         assertThrows(UnsupportedOperationException.class, () -> order.items().clear());
