@@ -32,10 +32,11 @@ public final class OrderMenu {
                 io.show(payments.pay(io.number("شناسه سفارش")));
             }
             case 3 -> {
-                if (orders.myOrders().isEmpty()) {
+                var mine = orders.myOrders();
+                if (mine.isEmpty()) {
                     io.show("سفارشی یافت نشد.");
                 } else {
-                    orders.myOrders().forEach(io::order);
+                    mine.forEach(io::order);
                 }
             }
             case 4 -> io.order(orders.details(io.number("شناسه سفارش")));
