@@ -6,8 +6,8 @@ import java.util.*;
 /** Single-threaded store. Lists are immutable snapshots in insertion order unless sorted. */
 public interface PaymentRepository {
     /**
-     * US23–25. Return next available attempt ID without consuming it.
-     * @throws DataAccessException if storage cannot complete the operation
+     * US23–25. Return the smallest unused positive ID without reserving it.
+     * @throws DataAccessException if all positive IDs are used or storage fails
      */
     int nextId();
 
