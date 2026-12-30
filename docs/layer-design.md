@@ -25,7 +25,7 @@
 | US15 | افزودن به سبد | CartMenu / سبد / ۱ | شناسهٔ محصول و تعداد | CartService.addProduct | تعداد تجمیعی از موجودی بیشتر نمی‌شود؛ ردیف تکراری ایجاد نمی‌شود. | Cart.findByOwner, save / Product.findById |
 | US16 | مشاهده سبد | CartMenu / سبد / ۲ | بدون ورودی | CartService.view | مالک از نشست؛ مبلغ از قیمت کاتالوگ، بدون ورودی قیمت از مشتری. | Cart.findByOwner / Product.findById |
 | US17 | تغییر تعداد | CartMenu / سبد / ۳ | محصول و تعداد جدید | CartService.changeQuantity | حداقل یک، حداکثر موجودی و فقط سبد همان نشست. | Cart.findByOwner, save / Product.findById |
-| US18 | حذف محصول از سبد | CartMenu / سبد / ۴ | شناسهٔ محصول | CartService.removeProduct | وجود ردیف و مالکیت؛ نبود ردیف خطاست. | Cart.findByOwner, save |
+| US18 | حذف محصول از سبد | CartMenu / سبد / ۴ | شناسهٔ محصول | CartService.removeProduct | وجود ردیف و مالکیت؛ نبود ردیف خطاست. | Cart.findByOwner, save / Product.findById (view) |
 | US19 | خالی کردن سبد | CartMenu / سبد / ۵ | بدون ورودی | CartService.clear | سبد همان مالک خالی و مبلغ صفر می‌شود. | Cart.findByOwner, save |
 | US20 | شروع خرید | CartMenu / سبد / ۶ | بدون ورودی | CartService.startCheckout | ورود، سبد غیرخالی و بازبینی فعال بودن و موجودی تمام ردیف‌ها. | Cart.findByOwner / Product.findById |
 | US21 | انتخاب نشانی ارسال | OrderMenu / سفارش / ۱ | کلید نشانی ارسال | OrderService.checkout; User.address | کلید نشانی فقط در نشانی‌های کاربر فعلی جستجو می‌شود. رزرو موجودی، ثبت سفارش و تخلیهٔ سبد انجام می‌شود. | User.findById / Cart.findByOwner, save / Product.findById, save, log / Order.nextId, save |
@@ -40,7 +40,7 @@
 | US30 | ثبت نظر | ReviewMenu / نظرات / ۱ | محصول و متن نظر | ReviewService.addComment | ورود و خرید پرداخت‌شده؛ متن غیرخالی و حداکثر ۱۰۰۰ نویسه. | Order.hasPurchased / Product.findById / Review.find, nextId, save |
 | US31 | ثبت امتیاز | ReviewMenu / نظرات / ۲ | محصول و امتیاز | ReviewService.rateProduct | خرید پرداخت‌شده و عدد ۱ تا ۵؛ اصلاح امتیاز قبلی همان خریدار. | Order.hasPurchased / Product.findById / Review.find, nextId, save |
 | US32 | مشاهده نظرات | ReviewMenu / نظرات / ۳ | شناسهٔ محصول | ReviewService.reviews | نمایش رکورد معتبر بدون اطلاعات تماس و شناسه کاربر. | Product.findById / Review.forProduct |
-| US33 | ایجاد محصول | AdminMenu / مدیریت / ۴ | نام، شرح، قیمت، تعداد، دسته، برند و تصویر | ProductService.createProduct | فقط مدیر؛ نام، قیمت، موجودی و دسته معتبر. | Product.category, nextId, save |
+| US33 | ایجاد محصول | AdminMenu / مدیریت / ۴ | نام، شرح، قیمت، تعداد، دسته، برند و تصویر | ProductService.createProduct | فقط مدیر؛ نام، قیمت، موجودی و دسته معتبر. | Product.category, nextId, save, log |
 | US34 | ویرایش محصول | AdminMenu / مدیریت / ۵ و ۲ | شناسه و مشخصات جدید | ProductService.editProduct; changeStock | کنترل نقش و وجود؛ حفظ شناسه و تاریخ؛ موجودی با سابقه جدا تغییر می‌کند. | Product.findById, category, save, log / Order.reservedFor |
 | US35 | غیرفعال‌سازی محصول | AdminMenu / مدیریت / ۶ | شناسهٔ محصول | ProductService.deactivateProduct | خرید تازه متوقف می‌شود؛ ردیف‌های سفارش‌های قدیمی باقی می‌مانند. | Product.findById, save |
 | US36 | مدیریت سفارش‌ها | AdminMenu / مدیریت / ۷ تا ۱۰ | شناسه، وضعیت یا فیلتر | OrderService.allOrders; adminDetails; advanceOrder | فقط مدیر؛ فیلتر وضعیت؛ بدون اطلاعات حساس پرداخت؛ گذار معتبر ارسال و تحویل. | Order.byStatus, findById, save |
@@ -64,13 +64,13 @@
 | PaymentRepository | void append(Payment payment) | US23–25 | Record a new attempt in history. A duplicate attempt ID fails. | DataAccessException |
 | PaymentRepository | List<Payment> history(int orderId) | US23,24 | Return this order’s attempts or an empty list. | DataAccessException |
 | ProductRepository | int nextId() | US33 | Return the next unused positive ID without reserving it. | DataAccessException |
-| ProductRepository | void save(Product value) | US21,29,33–36 | Insert or replace by ID. Subsequent reads see this value. | DataAccessException |
-| ProductRepository | Optional<Product> findById(int id) | US09,15–17,20,21,29–36 | Return the record for this ID or empty if absent. | DataAccessException |
+| ProductRepository | void save(Product value) | US21,29,33–35 | Insert or replace by ID. Subsequent reads see this value. | DataAccessException |
+| ProductRepository | Optional<Product> findById(int id) | US09,15–18,20,21,29–32,34,35 | Return the record for this ID or empty if absent. | DataAccessException |
 | ProductRepository | List<Category> activeCategories() | US13 | Return active categories or an empty list. | DataAccessException |
 | ProductRepository | Optional<Category> category(int id) | US11,14,33,34 | Return category by ID or empty. | DataAccessException |
 | ProductRepository | List<Product> search(String query, ProductFilter filter, SortOption sort) | US08,10–12,14 | Match active products by text and filter, ordered by sort then ID. Empty list if none. | DataAccessException |
 | ProductRepository | List<Product> all() | US28 | Return inventory including inactive products or an empty list. | DataAccessException |
-| ProductRepository | void log(InventoryChange change) | US21,29,34,36 | Append this stock event to history. | DataAccessException |
+| ProductRepository | void log(InventoryChange change) | US21,29,33,34 | Append this stock event to history. | DataAccessException |
 | ProductRepository | List<InventoryChange> history() | US29 | Return all stock events or an empty list. | DataAccessException |
 | ReviewRepository | int nextId() | US30,31 | Return the next unused positive ID without reserving it. | DataAccessException |
 | ReviewRepository | void save(Review value) | US30,31 | Insert or replace by ID. Subsequent reads see this value. | DataAccessException |

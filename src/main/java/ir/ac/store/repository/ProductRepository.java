@@ -12,13 +12,13 @@ public interface ProductRepository {
     int nextId();
 
     /**
-     * US21,29,33–36. Insert or replace by ID. Subsequent reads see this value.
+     * US21,29,33–35. Insert or replace by ID. Subsequent reads see this value.
      * @throws DataAccessException if storage cannot complete the operation
      */
     void save(Product value);
 
     /**
-     * US09,15–17,20,21,29–36. Return the record for this ID or empty if absent.
+     * US09,15–18,20,21,29–32,34,35. Return the record for this ID or empty if absent.
      * @throws DataAccessException if storage cannot complete the operation
      */
     Optional<Product> findById(int id);
@@ -48,7 +48,7 @@ public interface ProductRepository {
     List<Product> all();
 
     /**
-     * US21,29,34,36. Append this stock event to history.
+     * US21,29,33,34. Append this stock event to history.
      * @throws DataAccessException if storage cannot complete the operation
      */
     void log(InventoryChange change);
