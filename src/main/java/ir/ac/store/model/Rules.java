@@ -18,8 +18,9 @@ public final class Rules {
         require(!result.isBlank(), label + " الزامی است");
         require(result.length() <= maximum, label + " بیش از حد طولانی است");
 
-	      return result;
+        return result;
     }
+
     public static String phone(String value) {
         String result = text(value, "تلفن", 16);
         require(result.matches("\\+?[0-9]{10,15}"), "شماره تلفن نامعتبر است");
