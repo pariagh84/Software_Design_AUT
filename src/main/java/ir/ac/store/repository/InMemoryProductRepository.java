@@ -47,10 +47,10 @@ public final class InMemoryProductRepository implements ProductRepository {
                 filter.minimumRating() != null
                         || sort == SortOption.MOST_POPULAR
                         || sort == SortOption.TOP_RATED;
-        
+
         Map<Integer, ReviewStats> reviewStats =
                 needsReviewStats ? aggregateReviewStats() : Map.of();
-        
+
         String searchTerm = query.trim().toLowerCase(Locale.ROOT);
         return rows.values().stream()
                 .filter(Product::active)
