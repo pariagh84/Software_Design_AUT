@@ -70,12 +70,16 @@ public final class UserService {
     }
 
     public void checkAdminAccess() {
-        requireAdmin();
+        requireAdmin("این بخش فقط برای مدیر است");
     }
 
     User requireAdmin() {
+        return requireAdmin("این عملیات فقط برای مدیر مجاز است");
+    }
+
+    private User requireAdmin(String denialMessage) {
         User user = requireUser();
-        Rules.require(user.role() == Role.ADMIN, "این عملیات فقط برای مدیر مجاز است");
+        Rules.require(user.role() == Role.ADMIN, denialMessage);
         return user;
     }
 
