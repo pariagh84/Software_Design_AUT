@@ -1,10 +1,11 @@
 package ir.ac.store.service;
 
+import ir.ac.store.repository.*;
+
 import ir.ac.store.model.Category;
 import ir.ac.store.model.InventoryChange;
 import ir.ac.store.model.Money;
 import ir.ac.store.model.OrderItem;
-import ir.ac.store.model.OrderStatus;
 import ir.ac.store.model.Product;
 import ir.ac.store.model.ProductFilter;
 import ir.ac.store.model.Review;
@@ -13,37 +14,40 @@ import ir.ac.store.model.SortOption;
 import ir.ac.store.model.User;
 
 import java.time.Clock;
-import java.util.Comparator;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /** Catalog queries and administrator-controlled product/inventory changes. */
 public final class ProductService {
-    private final StoreState state;
+    private final ProductRepository productRepo;
+    private final OrderRepository orderRepo;
+    private final ReviewRepository reviewRepo;
     private final UserService users;
     private final Clock clock;
 
-    ProductService(StoreState state, UserService users, Clock clock) {
-        this.state = state;
+    ProductService(ProductRepository productRepo,
+            OrderRepository orderRepo,
+            ReviewRepository reviewRepo, UserService users, Clock clock) {
+        this.productRepo = productRepo;
+        this.orderRepo = orderRepo;
+        this.reviewRepo = reviewRepo;
         this.users = users;
         this.clock = clock;
     }
 
     public List<Category> categories() {
-        return state.categories.values().stream().filter(Category::active).toList();
+        return productRepo.activeCategories();
     }
 
     Category requireCategory(int id) {
-        Category category = state.categories.get(id);
+        Category category = productRepo.category(id).orElse(null);
         Rules.require(category != null && category.active(), "دسته فعال وجود ندارد");
         return category;
     }
 
     Product requireProduct(int id) {
-        Product product = state.products.get(id);
+        Product product = productRepo.findById(id).orElse(null);
         Rules.require(product != null, "محصول وجود ندارد");
         return product;
     }
@@ -67,48 +71,7 @@ public final class ProductService {
         if (filter.categoryId() != null) {
             requireCategory(filter.categoryId());
         }
-        boolean needsReviewStats =
-                filter.minimumRating() != null
-                        || sort == SortOption.MOST_POPULAR
-                        || sort == SortOption.TOP_RATED;
-
-        Map<Integer, ReviewStats> reviewStats =
-                needsReviewStats ? aggregateReviewStats() : Map.of();
-
-        String searchTerm = query.trim().toLowerCase(Locale.ROOT);
-        return state.products.values().stream()
-                .filter(Product::active)
-                .filter(
-                        product ->
-                                (product.name() + " " + product.description())
-                                        .toLowerCase(Locale.ROOT)
-                                        .contains(searchTerm))
-                .filter(
-                        product ->
-                                filter.categoryId() == null
-                                        || product.categoryId() == filter.categoryId())
-                .filter(
-                        product ->
-                                filter.minimum() == null
-                                        || product.price().compareTo(filter.minimum()) >= 0)
-                .filter(
-                        product ->
-                                filter.maximum() == null
-                                        || product.price().compareTo(filter.maximum()) <= 0)
-                .filter(
-                        product ->
-                                filter.brand() == null
-                                        || product.brand().equalsIgnoreCase(filter.brand()))
-                .filter(
-                        product ->
-                                filter.minimumRating() == null
-                                        || reviewStats.getOrDefault(
-                                                        product.id(), EMPTY_REVIEW_STATS)
-                                                .averageRating()
-                                                >= filter.minimumRating())
-                .filter(product -> !filter.inStockOnly() || product.stock() > 0)
-                .sorted(comparator(sort, reviewStats).thenComparingInt(Product::id))
-                .toList();
+        return productRepo.search(query, filter, sort);
     }
 
     public List<Product> productsInCategory(int id) {
@@ -118,80 +81,11 @@ public final class ProductService {
 
     public double averageRating(int productId) {
         requireProduct(productId);
-        return state.reviews.values().stream()
-                .filter(review -> review.productId() == productId && review.rating() != null)
+        return reviewRepo.forProduct(productId).stream()
+                .filter(review -> review.rating() != null)
                 .mapToInt(Review::rating)
                 .average()
                 .orElse(0.0);
-    }
-
-    private static final ReviewStats EMPTY_REVIEW_STATS =
-            new ReviewStats(0, 0, 0);
-
-    private Map<Integer, ReviewStats> aggregateReviewStats() {
-        Map<Integer, ReviewStats> stats = new HashMap<>();
-
-        for (Review review : state.reviews.values()) {
-            boolean hasRating = review.rating() != null;
-
-            ReviewStats current = new ReviewStats(
-                    1,
-                    hasRating ? review.rating() : 0,
-                    hasRating ? 1 : 0
-            );
-
-            stats.merge(review.productId(), current, ReviewStats::plus);
-        }
-
-        return stats;
-    }
-
-    private Comparator<Product> comparator(
-            SortOption option,
-            Map<Integer, ReviewStats> reviewStats) {
-
-        return switch (option) {
-            case CHEAPEST ->
-                    Comparator.comparing(Product::price);
-
-            case MOST_EXPENSIVE ->
-                    Comparator.comparing(Product::price).reversed();
-
-            case NEWEST ->
-                    Comparator.comparing(Product::createdAt).reversed();
-
-            case MOST_POPULAR ->
-                    Comparator.<Product>comparingLong(
-                            product -> reviewStats.getOrDefault(
-                                    product.id(), EMPTY_REVIEW_STATS).reviewCount()
-                    ).reversed();
-
-            case TOP_RATED ->
-                    Comparator.<Product>comparingDouble(
-                            product -> reviewStats.getOrDefault(
-                                    product.id(), EMPTY_REVIEW_STATS).averageRating()
-                    ).reversed();
-        };
-    }
-
-    private record ReviewStats(
-            long reviewCount,
-            long ratingTotal,
-            long ratingCount) {
-
-        ReviewStats plus(ReviewStats other) {
-            return new ReviewStats(
-                    reviewCount + other.reviewCount,
-                    ratingTotal + other.ratingTotal,
-                    ratingCount + other.ratingCount
-            );
-        }
-
-        double averageRating() {
-            return ratingCount == 0
-                    ? 0.0
-                    : (double) ratingTotal / ratingCount;
-        }
     }
 
     public Product createProduct(
@@ -206,7 +100,7 @@ public final class ProductService {
         requireCategory(categoryId);
         Product product =
                 new Product(
-                        state.nextProductId,
+                        productRepo.nextId(),
                         name,
                         description,
                         price,
@@ -216,8 +110,7 @@ public final class ProductService {
                         images,
                         true,
                         clock.instant());
-        state.products.put(product.id(), product);
-        state.nextProductId++;
+        productRepo.save(product);
         recordStockChange(product.id(), admin.id(), 0, stock, "CREATE");
         return product;
     }
@@ -245,18 +138,18 @@ public final class ProductService {
                         images,
                         existingProduct.active(),
                         existingProduct.createdAt());
-        state.products.put(id, updatedProduct);
+        productRepo.save(updatedProduct);
         return updatedProduct;
     }
 
     public void deactivateProduct(int id) {
         users.requireAdmin();
-        state.products.put(id, requireProduct(id).deactivate());
+        productRepo.save(requireProduct(id).deactivate());
     }
 
     public List<Product> inventory() {
         users.requireAdmin();
-        return List.copyOf(state.products.values());
+        return productRepo.all();
     }
 
     public void changeStock(int id, int newStock, String reason) {
@@ -265,12 +158,7 @@ public final class ProductService {
 
         String validatedReason = Rules.text(reason, "دلیل تغییر", 200);
 
-        long reservedStock = state.orders.values().stream()
-                .filter(order -> order.status() == OrderStatus.PENDING_PAYMENT)
-                .flatMap(order -> order.items().stream())
-                .filter(item -> item.productId() == id)
-                .mapToLong(item -> item.quantity().value())
-                .sum();
+        long reservedStock = orderRepo.reservedFor(id);
 
         Rules.require(
                 (long) newStock + reservedStock <= Integer.MAX_VALUE,
@@ -278,7 +166,7 @@ public final class ProductService {
         );
 
         Product updatedProduct = existingProduct.withStock(newStock);
-        state.products.put(id, updatedProduct);
+        productRepo.save(updatedProduct);
 
         recordStockChange(
                 id, admin.id(), existingProduct.stock(), newStock, validatedReason);
@@ -286,7 +174,7 @@ public final class ProductService {
 
     public List<InventoryChange> inventoryHistory() {
         users.requireAdmin();
-        return List.copyOf(state.inventoryChanges);
+        return productRepo.history();
     }
 
     void reserve(List<OrderItem> items, int actorId) {
@@ -296,7 +184,7 @@ public final class ProductService {
         for (OrderItem item : items) {
             Product product = requireProduct(item.productId());
             int updatedStock = product.stock() - item.quantity().value();
-            state.products.put(product.id(), product.withStock(updatedStock));
+            productRepo.save(product.withStock(updatedStock));
             recordStockChange(
                     product.id(), actorId, product.stock(), updatedStock, "RESERVE_FOR_ORDER");
         }
@@ -313,7 +201,7 @@ public final class ProductService {
         for (OrderItem item : items) {
             Product product = requireProduct(item.productId());
             int updatedStock = stockAfterRelease.get(product.id());
-            state.products.put(product.id(), product.withStock(updatedStock));
+            productRepo.save(product.withStock(updatedStock));
             recordStockChange(
                     product.id(),
                     actorId,
@@ -325,7 +213,7 @@ public final class ProductService {
 
     private void recordStockChange(
             int productId, int actorId, int previousStock, int updatedStock, String reason) {
-        state.inventoryChanges.add(
+        productRepo.log(
                 new InventoryChange(
                         productId, actorId, previousStock, updatedStock, reason, clock.instant()));
     }
