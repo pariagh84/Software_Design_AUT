@@ -1,134 +1,46 @@
-# Online Store — Software Design Project
+# Online Store · AUT Software Design, Phase 3
 
-A console-based online store developed as a software design course project. The application demonstrates core e-commerce workflows, object-oriented design, business rules, and automated testing.
+[Layer design and use cases](docs/layer-design.md) · [Phase 2 source](https://github.com/sooofi2004/Software_Design_AUT/tree/fd0c40b)
 
-## Project Overview
+[گزارش بررسی و نتایج آزمون](docs/verification-fa.md)
 
-The project includes:
-- 36 user stories
-- 49 main Java source files
-- 45 automated tests
-- In-memory data storage
+The Persian console store retains the 36 stories in [the traceability table](docs/traceability-fa.md), including checkout, retryable simulated payment, inventory management and buyer reviews. Order cancellation is a separate menu path within checkout. The assignment calls for continuity in the Phase 2 repository. This separate repository imports its Java baseline at fd0c40b.
 
-All application data is stored in memory and is lost when the program terminates.
+## Run
 
-## Requirements
+Use JDK 17+ with UTF-8. From the project root on Linux or macOS run `sh run.sh`. On Windows run `run.bat`. Alternatively, with Maven installed:
 
-- Java Development Kit (JDK) 17 or later
-- Apache Maven
-- UTF-8 support
-
-## Getting Started
-
-### Open in IntelliJ IDEA
-
-1. Open the project directory or select its `pom.xml` file.
-2. Import the project as a Maven project.
-3. Set the Project SDK to JDK 17 or later.
-4. Run the `Online Store` configuration or execute `ir.ac.store.Main.main()`.
-
-### Build and Test
-
-Run the following command from the project root:
-
-```bash
-mvn clean verify
-```
-
-To run the generated JAR:
-
-```bash
+```sh
+mvn clean test
+mvn package
 java -jar target/online-store-1.0.0.jar
 ```
 
-The first Maven build requires an internet connection to download build plugins and JUnit. The application itself has no external runtime dependencies.
+The main class is `ir.ac.store.Main`. Each run starts with two products and a demo administrator (`admin@store.test`, password `Admin123!`). All data is in memory and disappears on exit. Use fictional information. The reset notifier prints to the console and the payment gateway simulates failure on the first attempt per order.
 
-### Run Without Maven
+## Packages under ir.ac.store
 
-On macOS or Linux, run:
+| Package | Responsibility |
+| --- | --- |
+| cli | StoreCli routes input to six menu controllers. ConsoleIo parses numbers and formats views and errors. |
+| service | UserService, CartService, ProductService, OrderService, PaymentService and ReviewService enforce permissions and coordinate use cases. |
+| repository | Six interfaces specify lookup, write, missing-result and failure semantics. InMemory implementations own the collections and queries. |
+| model | Entities, snapshots and value objects enforce local invariants such as positive quantities and legal order transitions. |
 
-```bash
-./run.sh
-```
+Main supplies the clock, hasher, notifier and gateway. StoreApplication is the composition root. It constructs one repository per aggregate and injects the same instances into dependent services. The catalog reads the same reviews that ReviewService saves. The in-memory implementation assumes a single CLI thread, sequential IDs and no physical deletion of entities. Users and carts are mutable references. Calls to save make writes explicit. Cross-repository transactions are outside this implementation.
 
-On Windows, run:
+## Trace a purchase
 
-```bash
-run.bat
-```
+1. Register and log in from AccountMenu. Add a shipping address and note its key.
+2. Select a product in CatalogMenu, then add a quantity in CartMenu. The service derives the owner from the session and price from the catalog.
+3. In OrderMenu choose 1 and enter the address key. OrderService checks availability, snapshots prices, reserves stock, saves a pending order and clears the cart.
+4. Choose 2 twice with that order ID. Check both attempts with 5. Only a matching receipt with an unused reference changes the order to PAID.
+5. For cancellation, create a second order and use 6 before paying. Check restored stock from the administrator account.
 
-Both scripts require JDK 17 or later.
+## Review and testing
 
-To run the packaged JAR included in the distribution directory:
+Run `mvn test` from the root. StoreAcceptanceTest and StoreCliTest exercise the original workflows. RepositoryContractTest checks shared rankings, empty results, snapshots and isolation. A missing single result uses Optional.empty(), a list query may return an empty list, and a failed operation throws DataAccessException.
 
-```bash
-java -jar dist/online-store-1.0.0.jar
-```
+To run only the repository contract checks, use `mvn -Dtest=RepositoryContractTest test` from the project root. Run the full suite with `mvn clean test` before integration; Maven writes individual test reports to `target/surefire-reports/`.
 
-## Demo Data
-
-A sample administrator account is provided:
-
-- Email: `admin@store.test`
-- Password: `Admin123!`
-
-Customers can register through the account menu and then log in. Public registration does not create administrator accounts.
-
-Sample products:
-
-| Product | Price | Initial Stock |
-|---|---:|---:|
-| Book | 2,500,000 IRR | 8 |
-| Keyboard | 4,800,000 IRR | 5 |
-
-## Application Menus
-
-1. **Account:** Registration, login, logout, password recovery, profile management, and address management.
-2. **Products:** Product listings, details, search, filtering, sorting, and categories.
-3. **Shopping Cart:** Add items, view the cart, update quantities, remove items, clear the cart, and preview checkout.
-4. **Orders and Payments:** Select an address, place orders, make payments, view order history and details, review payment attempts, and cancel unpaid orders.
-5. **Reviews:** Submit written reviews and ratings, and view public reviews.
-6. **Administration:** Manage inventory and stock history, create/edit/deactivate products, and manage orders.
-7. **Exit:** Terminate the application.
-
-## Important Business Rules
-
-- All monetary values are represented as integer amounts in Iranian rials (IRR).
-- Shipping fees, taxes, and discounts are zero in this version and are outside the required user stories.
-- The shopping cart uses current product prices.
-- An order preserves the product names, prices, and delivery address as they were when the order was placed.
-- Placing an order reserves the available stock. Successful payment does not deduct the stock a second time.
-- Failed payments can be retried.
-- Cancelling an order that is awaiting payment releases its reserved stock.
-- Stock reservations do not expire automatically.
-- "Most popular" refers to the highest number of review records submitted by customers who purchased the product.
-- "Highest rated" refers to the highest average review score.
-
-## Explicit Simulations and Limitations
-
-- The payment gateway is simulated locally: the first payment attempt for each order fails, and the second succeeds. No real bank connection or money transfer takes place.
-- Password recovery codes are displayed in the console. No real email or SMS messages are sent.
-- Recovery codes expire after ten minutes and can only be used once.
-- The demonstration administrator account and local communication mechanisms are not suitable for production use.
-- Password input may be visible when running the application through an IDE console. In a real terminal, `Console.readPassword` is used when available.
-- The application is single-threaded and supports a single session.
-- Closing the application deletes all in-memory data.
-
-## Documentation and Evidence
-
-- `docs/glossary-fa.md` — Standardized names and responsibilities of project types.
-- `docs/traceability-fa.md` — Mapping of the 36 user stories to methods and menu flows.
-- `docs/class-catalog.md` — Catalog of members extracted from compiled classes.
-- `docs/domain-model.mmd` — Domain relationships and multiplicities.
-- `evidence/` — Build reports, JUnit results, shopping workflow input/output, and an IntelliJ screenshot.
-
-## Code Conventions
-
-- Package names use lowercase letters.
-- Class names use `UpperCamelCase`.
-- Methods and variables use `lowerCamelCase`.
-- Constants use `UPPER_SNAKE_CASE`.
-- Indentation uses four spaces.
-- Braces follow the K&R style.
-- Imports are explicit.
-- Methods are kept focused, with separate responsibilities for displaying information and validating payment receipts.
+Melika Taheri Soufi (member-1) handles layer design, repositories, service wiring, contract tests and the workbook. Paria Gharakhani (member-2) is assigned order and payment repository verification and peer review. Each feature targets its owner's personal branch. Review each personal branch before merging to develop, then promote tested develop to main.
