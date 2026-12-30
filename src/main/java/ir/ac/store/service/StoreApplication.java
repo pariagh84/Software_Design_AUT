@@ -1,5 +1,6 @@
 package ir.ac.store.service;
 
+import ir.ac.store.repository.*;
 import ir.ac.store.model.Category;
 import ir.ac.store.model.Money;
 import ir.ac.store.model.Role;
@@ -7,7 +8,7 @@ import ir.ac.store.model.Role;
 import java.time.Clock;
 import java.util.List;
 
-/** Composition of services; collections remain package-private inside the service package. */
+/** Composition root for one isolated store session. */
 public final class StoreApplication {
     private final UserService users;
     private final ProductService products;
@@ -18,15 +19,20 @@ public final class StoreApplication {
 
     public StoreApplication(
             PasswordHasher hasher, ResetNotifier notifier, PaymentGateway gateway, Clock clock) {
-        StoreState state = new StoreState();
-        users = new UserService(state, hasher, notifier, clock);
-        products = new ProductService(state, users, clock);
-        carts = new CartService(state, users, products);
-        orders = new OrderService(state, users, products, carts, clock);
-        payments = new PaymentService(orders, gateway, clock);
-        reviews = new ReviewService(state, users, products, orders::hasPurchased, clock);
-        state.categories.put(1, new Category(1, "کتاب", true));
-        state.categories.put(2, new Category(2, "کالای دیجیتال", true));
+        UserRepository accounts = new InMemoryUserRepository();
+        CartRepository baskets = new InMemoryCartRepository();
+        ReviewRepository feedback = new InMemoryReviewRepository();
+        OrderRepository purchases = new InMemoryOrderRepository();
+        PaymentRepository ledger = new InMemoryPaymentRepository();
+        ProductRepository catalog = new InMemoryProductRepository(feedback,
+                List.of(new Category(1, "کتاب", true), new Category(2, "کالای دیجیتال", true)));
+
+        users = new UserService(accounts, baskets, hasher, notifier, clock);
+        products = new ProductService(catalog, purchases, feedback, users, clock);
+        carts = new CartService(baskets, users, products);
+        orders = new OrderService(purchases, users, products, carts, clock);
+        payments = new PaymentService(ledger, orders, gateway, clock);
+        reviews = new ReviewService(feedback, users, products, orders::hasPurchased, clock);
     }
 
     public UserService users() {
