@@ -30,7 +30,7 @@ public interface ReviewRepository {
     List<Review> forProduct(int productId);
 
     /**
-     * US11,12. Return all reviews for one-pass ranking, empty if none.
+     * US11,12 (rating filter, popularity or rating sort). Return all reviews for one-pass ranking, empty if none.
      * @throws DataAccessException if storage cannot complete the operation
      */
     List<Review> all();

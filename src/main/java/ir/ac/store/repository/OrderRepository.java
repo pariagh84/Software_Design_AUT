@@ -12,13 +12,13 @@ public interface OrderRepository {
     int nextId();
 
     /**
-     * US21,23,25,36. Insert or replace by ID. Subsequent reads see this value.
+     * US21 (checkout and cancellation),23,25,36. Insert or replace by ID. Subsequent reads see this value.
      * @throws DataAccessException if storage cannot complete the operation
      */
     void save(Order value);
 
     /**
-     * US22–25,27,36. Return the record for this ID or empty if absent.
+     * US21* (cancel),22–25,27,36. Return the record for this ID or empty if absent.
      * @throws DataAccessException if storage cannot complete the operation
      */
     Optional<Order> findById(int id);
