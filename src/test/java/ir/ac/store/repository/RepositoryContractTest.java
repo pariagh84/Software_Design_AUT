@@ -58,4 +58,38 @@ class RepositoryContractTest {
         assertTrue(carts.findByOwner(3).isEmpty());
         assertTrue(new InMemoryCartRepository().findByOwner(2).isEmpty());
     }
+
+    @Test
+    void sparseKeysStayAvailableUntilSavedInEachRepository() {
+        UserRepository users = new InMemoryUserRepository();
+        ReviewRepository reviews = new InMemoryReviewRepository();
+        ProductRepository products = new InMemoryProductRepository(reviews, List.of());
+        OrderRepository orders = new InMemoryOrderRepository();
+        PaymentRepository payments = new InMemoryPaymentRepository();
+        Address address = new Address("Buyer", "09123456789", "Iran", "Tehran",
+                "Main", "12345", "Home");
+        Money price = Money.of("100");
+        OrderItem item = new OrderItem(1, "Book", price, new Quantity(1));
+
+        for (int id : List.of(2, Integer.MAX_VALUE, 1)) {
+            users.save(new User(id, new Contact("buyer" + id + "@example.test"),
+                    "Buyer", "hash", Role.CUSTOMER));
+            products.save(new Product(id, "Book", "Text", price, 1, 1,
+                    "AUT", List.of(), true, Instant.EPOCH));
+            reviews.save(new Review(id, id, 1, "Good", 5, Instant.EPOCH));
+            orders.save(new Order(id, id, List.of(item), address,
+                    OrderStatus.PENDING_PAYMENT, Instant.EPOCH));
+            payments.append(new Payment(id, id, price, PaymentStatus.FAILED,
+                    "FAILED-" + id, Instant.EPOCH));
+
+            int expected = id == 1 ? 3 : 1;
+            assertEquals(expected, users.nextId());
+            assertEquals(expected, products.nextId());
+            assertEquals(expected, reviews.nextId());
+            assertEquals(expected, orders.nextId());
+            assertEquals(expected, payments.nextId());
+            assertEquals(expected, payments.nextId());
+        }
+        assertEquals(2, payments.history(2).get(0).id());
+    }
 }
