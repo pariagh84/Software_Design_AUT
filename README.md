@@ -26,7 +26,7 @@ mvn clean verify
 java -jar target/online-store-1.0.0.jar
 ```
 
-**Use the JAR in `target/` for Phase 3.** The checked-in JAR in `dist/` is the earlier Phase 2 build.
+To run the store without building it, use the packaged Phase 3 JAR with `java -jar dist/online-store-1.0.0.jar`.
 
 Each launch starts with a book and a keyboard. The demo administrator uses `admin@store.test` and `Admin123!`. Use fictional data. The store keeps one session in memory, prints reset codes to the console and discards data on exit. The payment gateway never moves real money.
 
