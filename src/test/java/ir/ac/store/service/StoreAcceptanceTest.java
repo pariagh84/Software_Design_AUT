@@ -166,10 +166,11 @@ class StoreAcceptanceTest {
 
     @Test
     void us04ResetExpiresAtTenMinutes() {
-        StoreState state = new StoreState();
+        var accounts = new ir.ac.store.repository.InMemoryUserRepository();
+        var baskets = new ir.ac.store.repository.InMemoryCartRepository();
         UserService first =
                 new UserService(
-                        state,
+                        accounts, baskets,
                         new Pbkdf2PasswordHasher(),
                         (contact, token) -> resetToken = token,
                         clock);
@@ -192,7 +193,7 @@ class StoreAcceptanceTest {
                 };
         UserService users =
                 new UserService(
-                        state,
+                        accounts, baskets,
                         new Pbkdf2PasswordHasher(),
                         (contact, token) -> resetToken = token,
                         moving);
