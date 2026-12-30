@@ -1,6 +1,6 @@
 # فروشگاه آنلاین | اصول طراحی نرم‌افزار دانشگاه صنعتی امیرکبیر
 
-[English](README.md) · [طراحی فاز دوم](docs/phase-two-design.pdf) · [معماری فاز سوم](docs/layer-design.md) · [جدول ۳۶ داستان کاربری](docs/traceability-fa.md)
+[English](README.md) · [طراحی فاز دوم](docs/phase-two-design.pdf) · [معماری فاز سوم](docs/layer-design.md) · [گزارش فاز سوم](docs/phase-three-report.pdf) · [جدول ۳۶ داستان کاربری](docs/traceability-fa.md)
 
 فروشگاه یک برنامهٔ کنسولی فارسی با جاواست. مشتری می‌تواند کالاها را جست‌وجو کند، سبد بسازد، سفارش بدهد و پس از پرداخت برای کالا نظر بنویسد. مدیر به مدیریت کالا، موجودی، ارسال و تحویل دسترسی دارد.
 
@@ -36,7 +36,7 @@ java -jar target/online-store-1.0.0.jar
 
 در فاز سوم، همان ۳۶ داستان کاربری حفظ شدند. کنترل‌گرها ورودی را دریافت می‌کنند، سرویس‌ها دربارهٔ اجرای درخواست تصمیم می‌گیرند و مخزن‌ها جست‌وجو و ثبت را انجام می‌دهند. [ادغام شمارهٔ ۱۹](https://github.com/pariagh84/Software_Design_AUT/pull/19) اصلاح اعتبارسنجی رشته‌ها و آزمون مرتبط فاز دوم را نیز حفظ کرد.
 
-نمودارها، فهرست کلاس‌ها، واژه‌نامه و خروجی‌های پوشهٔ `evidence/` مربوط به مراحل قبلی‌اند. برای بررسی معماری فعلی از [جدول لایه‌ها](docs/layer-design.md) و سورس زیر استفاده کنید.
+نمودارها و فایل‌های داخل خود پوشهٔ `evidence/` مربوط به مراحل قبلی‌اند. معماری فعلی در [گزارش فاز سوم](docs/phase-three-report.pdf)، [جدول لایه‌ها](docs/layer-design.md)، [فهرست کلاس‌ها](docs/class-catalog.md) و [واژه‌نامه](docs/glossary-fa.md) توضیح داده شده است.
 
 ## بسته‌های برنامه
 
@@ -88,7 +88,7 @@ java -jar target/online-store-1.0.0.jar
 | PaymentRepositoryTest | ۲ |
 | RulesTest | ۱ |
 
-دستور `mvn clean test` کل مجموعه را اجرا می‌کند. گزارش‌ها در `target/surefire-reports/` قرار می‌گیرند. برای اجرای هشت آزمون مخزن از دستور زیر استفاده کنید.
+دستور `mvn clean test` کل مجموعه را اجرا می‌کند. گزارش‌ها در `target/surefire-reports/` قرار می‌گیرند. خروجی یک اجرای کامل در [evidence/phase-3](evidence/phase-3/maven-verify.txt) آمده است. برای اجرای هشت آزمون مخزن از دستور زیر استفاده کنید.
 
 ```sh
 mvn -Dtest=RepositoryContractTest,OrderRepositoryTest,PaymentRepositoryTest test
@@ -98,4 +98,4 @@ mvn -Dtest=RepositoryContractTest,OrderRepositoryTest,PaymentRepositoryTest test
 
 ## همکاری گروهی
 
-بازبینی متقابل شاخه‌های [ملیکا](https://github.com/sooofi2004/Software_Design_AUT_Phase3/pull/5) و [پریا](https://github.com/sooofi2004/Software_Design_AUT_Phase3/pull/11) در مخزن اولیهٔ فاز سوم ثبت شده است. شاخهٔ `develop` برای یکپارچه‌سازی و شاخهٔ `main` برای نسخهٔ نهایی استفاده می‌شود.
+بازبینی متقابل شاخه‌های [ملیکا](https://github.com/sooofi2004/Software_Design_AUT_Phase3/pull/5) و [پریا](https://github.com/sooofi2004/Software_Design_AUT_Phase3/pull/11) در مخزن اولیهٔ فاز سوم ثبت شده است. در این مخزن، `member-1` شاخهٔ شخصی ملیکا و `paria` شاخهٔ شخصی پریاست. هر تغییر از شاخهٔ قابلیت به شاخهٔ شخصی، سپس با بازبینی عضو دیگر به `develop` و در پایان به `main` می‌رسد.
