@@ -1,46 +1,81 @@
-# Online Store · AUT Software Design, Phase 3
+# Online Store · AUT Software Design
 
-[Layer design and use cases](docs/layer-design.md) · [Phase 2 source](https://github.com/sooofi2004/Software_Design_AUT/tree/fd0c40b)
+[راهنمای فارسی](README-fa.md) · [Phase 2 design](docs/phase-two-design.pdf) · [Phase 3 layers](docs/layer-design.md) · [36 user stories](docs/traceability-fa.md)
 
-[گزارش بررسی و نتایج آزمون](docs/verification-fa.md)
+A Persian-language Java console application for browsing products, managing a cart, placing orders, retrying simulated payments and reviewing purchases. Administrators manage products, inventory and order fulfillment.
 
-The Persian console store retains the 36 stories in [the traceability table](docs/traceability-fa.md), including checkout, retryable simulated payment, inventory management and buyer reviews. Order cancellation is a separate menu path within checkout. The assignment calls for continuity in the Phase 2 repository. This separate repository imports its Java baseline at fd0c40b.
+**Authors** · [Melika Taheri Soufi](https://github.com/sooofi2004) and [Paria Gharakhani](https://github.com/pariagh84)
 
-## Run
+## Run the integrated store
 
-Use JDK 17+ with UTF-8. From the project root on Linux or macOS run `sh run.sh`. On Windows run `run.bat`. Alternatively, with Maven installed:
+Use JDK 17 or newer and UTF-8. Run commands from the repository root.
+
+| Environment | Command |
+| --- | --- |
+| macOS or Linux | `sh run.sh` |
+| Windows | `run.bat` |
+| IntelliJ IDEA | Open `pom.xml`, select JDK 17+ and run `ir.ac.store.Main` |
+
+The scripts compile the current source without Maven. To run the tests and build a fresh JAR with Maven, use
 
 ```sh
-mvn clean test
-mvn package
+mvn clean verify
 java -jar target/online-store-1.0.0.jar
 ```
 
-The main class is `ir.ac.store.Main`. Each run starts with two products and a demo administrator (`admin@store.test`, password `Admin123!`). All data is in memory and disappears on exit. Use fictional information. The reset notifier prints to the console and the payment gateway simulates failure on the first attempt per order.
+**Use the JAR in `target/` for Phase 3.** The checked-in JAR in `dist/` is the earlier Phase 2 build.
 
-## Packages under ir.ac.store
+Each launch starts with a book and a keyboard. The demo administrator uses `admin@store.test` and `Admin123!`. Use fictional data. The store keeps one session in memory, prints reset codes to the console and discards data on exit. The payment gateway never moves real money.
 
-| Package | Responsibility |
+## What changed between phases?
+
+| Phase | Design decisions | References |
+| --- | --- | --- |
+| 2 · Domain design and SOLID | Model accounts, products, orders and payments. Separate the payment gateway and password handling from business rules. Keep quantities positive and order transitions explicit. | [UML diagrams](docs/uml/) · [Domain stories](docs/domain-stories-fa.md) · [Phase 2 snapshot](https://github.com/pariagh84/Software_Design_AUT/tree/archive/phase-2) |
+| 3 · Layered architecture | Preserve the same user stories while moving lookups and writes behind six repository interfaces. Share the in-memory implementations through constructor injection. | [Layer and contract tables](docs/layer-design.md) · [Integration PR #19](https://github.com/pariagh84/Software_Design_AUT/pull/19) |
+
+The integrated version retains Phase 2's input validation fix and its regression test. The UML diagrams, class catalog, glossary and files in `evidence/` document earlier versions.
+
+## Follow a request through the code
+
+| Package under `ir.ac.store` | Responsibility |
 | --- | --- |
-| cli | StoreCli routes input to six menu controllers. ConsoleIo parses numbers and formats views and errors. |
-| service | UserService, CartService, ProductService, OrderService, PaymentService and ReviewService enforce permissions and coordinate use cases. |
-| repository | Six interfaces specify lookup, write, missing-result and failure semantics. InMemory implementations own the collections and queries. |
-| model | Entities, snapshots and value objects enforce local invariants such as positive quantities and legal order transitions. |
+| [cli](src/main/java/ir/ac/store/cli/) | `StoreCli` routes input to six menu controllers. `ConsoleIo` parses input and formats output. |
+| [service](src/main/java/ir/ac/store/service/) | Account, product, cart, order, payment and review services enforce permissions and coordinate use cases. |
+| [repository](src/main/java/ir/ac/store/repository/) | Six contracts define 34 methods. Missing records return an empty optional or list. A storage failure raises `DataAccessException`. |
+| [model](src/main/java/ir/ac/store/model/) | Value objects and entities enforce rules such as whole-rial prices and valid order transitions. |
 
-Main supplies the clock, hasher, notifier and gateway. StoreApplication is the composition root. It constructs one repository per aggregate and injects the same instances into dependent services. The catalog reads the same reviews that ReviewService saves. The in-memory implementation assumes a single CLI thread, sequential IDs and no physical deletion of entities. Users and carts are mutable references. Calls to save make writes explicit. Cross-repository transactions are outside this implementation.
+[Main](src/main/java/ir/ac/store/Main.java) selects the clock, password hasher, notifier and gateway. [StoreApplication](src/main/java/ir/ac/store/service/StoreApplication.java) creates and injects shared repositories. For example, the catalog reads the same reviews that the review service saves. The store assumes sequential IDs, a single CLI thread and no cross-repository transactions.
 
-## Trace a purchase
+## Try a purchase
 
-1. Register and log in from AccountMenu. Add a shipping address and note its key.
-2. Select a product in CatalogMenu, then add a quantity in CartMenu. The service derives the owner from the session and price from the catalog.
-3. In OrderMenu choose 1 and enter the address key. OrderService checks availability, snapshots prices, reserves stock, saves a pending order and clears the cart.
-4. Choose 2 twice with that order ID. Check both attempts with 5. Only a matching receipt with an unused reference changes the order to PAID.
-5. For cancellation, create a second order and use 6 before paying. Check restored stock from the administrator account.
+1. Open menu 1. Register, log in and add an address using options 1, 2 and 9. Note the address key.
+2. In menu 3, choose option 1. Add two units of product 1. The cart total is 5,000,000 IRR.
+3. In menu 4, choose option 1 and enter the address key. The order freezes the price and address, reserves two books and clears the cart. Available stock drops from eight to six.
+4. In menu 4, choose option 2 twice with the same order ID. The first attempt fails and the retry succeeds. Option 5 shows both attempts. Payment does not reduce inventory again.
+5. To test cancellation, create a new order and use menu 4, option 6 before paying. The reserved units return to stock exactly once.
 
-## Review and testing
+## Tests
 
-Run `mvn test` from the root. StoreAcceptanceTest and StoreCliTest exercise the original workflows. RepositoryContractTest checks shared rankings, empty results, snapshots and isolation. A missing single result uses Optional.empty(), a list query may return an empty list, and a failed operation throws DataAccessException.
+The [integrated test suite](src/test/java/ir/ac/store/) contains **59 test methods**.
 
-To run only the repository contract checks, use `mvn -Dtest=RepositoryContractTest test` from the project root. Run the full suite with `mvn clean test` before integration; Maven writes individual test reports to `target/surefire-reports/`.
+| Scope | Methods |
+| --- | ---: |
+| StoreAcceptanceTest | 47 |
+| StoreCliTest | 3 |
+| RepositoryContractTest | 4 |
+| OrderRepositoryTest | 2 |
+| PaymentRepositoryTest | 2 |
+| RulesTest | 1 |
 
-Melika Taheri Soufi (member-1) handles layer design, repositories, service wiring, contract tests and the workbook. Paria Gharakhani (paria) is assigned order and payment repository verification and peer review. Each feature targets its owner's personal branch. Review each personal branch before merging to develop, then promote tested develop to main.
+Run `mvn clean test` for the whole suite. Maven writes results to `target/surefire-reports/`. To run only the eight repository tests, use
+
+```sh
+mvn -Dtest=RepositoryContractTest,OrderRepositoryTest,PaymentRepositoryTest test
+```
+
+The [earlier verification notes](docs/verification-fa.md) cover an intermediate 54-test build. The two order tests and two payment tests brought Phase 3 to 58. Integration retained the additional Phase 2 `RulesTest`.
+
+## Collaboration
+
+Melika worked on layer design, repositories, service wiring, contract tests and documentation. Paria tested order reservations and payment records. The original personal branch reviews are [member-1](https://github.com/sooofi2004/Software_Design_AUT_Phase3/pull/5) and [paria](https://github.com/sooofi2004/Software_Design_AUT_Phase3/pull/11). The team integrated the changes on `develop` and released them to `main`.

@@ -4,18 +4,24 @@
 [INFO] Building online-store 1.0.0
 [INFO]   from pom.xml
 [INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 24749 auto-discovered prefixes for remote repository central (prefixes-central.txt)
 [INFO] 
-[INFO] --- resources:3.3.1:resources (default-resources) @ online-store ---
-[INFO] skip non existing resourceDirectory /workspace/scratch/1b02f208f1fd/work/online-store/src/main/resources
+[INFO] --- clean:3.5.0:clean (default-clean) @ online-store ---
+[INFO] Deleting /Users/pariagharakhani/Software_Design_AUT/target
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ online-store ---
+[INFO] skip non existing resourceDirectory /Users/pariagharakhani/Software_Design_AUT/src/main/resources
 [INFO] 
 [INFO] --- compiler:3.13.0:compile (default-compile) @ online-store ---
-[INFO] Nothing to compile - all classes are up to date.
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 51 source files with javac [debug parameters release 17] to target/classes
 [INFO] 
-[INFO] --- resources:3.3.1:testResources (default-testResources) @ online-store ---
-[INFO] skip non existing resourceDirectory /workspace/scratch/1b02f208f1fd/work/online-store/src/test/resources
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ online-store ---
+[INFO] skip non existing resourceDirectory /Users/pariagharakhani/Software_Design_AUT/src/test/resources
 [INFO] 
 [INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ online-store ---
-[INFO] Nothing to compile - all classes are up to date.
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug parameters release 17] to target/test-classes
 [INFO] 
 [INFO] --- surefire:3.5.2:test (default-test) @ online-store ---
 [INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
@@ -24,19 +30,22 @@
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
 [INFO] Running ir.ac.store.cli.StoreCliTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.167 s -- in ir.ac.store.cli.StoreCliTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.050 s -- in ir.ac.store.cli.StoreCliTest
+[INFO] Running ir.ac.store.model.RulesTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in ir.ac.store.model.RulesTest
 [INFO] Running ir.ac.store.service.StoreAcceptanceTest
-[INFO] Tests run: 43, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.73 s -- in ir.ac.store.service.StoreAcceptanceTest
+[INFO] Tests run: 47, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.52 s -- in ir.ac.store.service.StoreAcceptanceTest
 [INFO] 
 [INFO] Results:
 [INFO] 
-[INFO] Tests run: 45, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 50, Failures: 0, Errors: 0, Skipped: 0
 [INFO] 
 [INFO] 
 [INFO] --- jar:3.4.2:jar (default-jar) @ online-store ---
+[INFO] Building jar: /Users/pariagharakhani/Software_Design_AUT/target/online-store-1.0.0.jar
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  22.970 s
-[INFO] Finished at: 2026-11-01T10:40:47+03:00
+[INFO] Total time:  12.711 s
+[INFO] Finished at: 2026-12-04T18:51:41+03:30
 [INFO] ------------------------------------------------------------------------
