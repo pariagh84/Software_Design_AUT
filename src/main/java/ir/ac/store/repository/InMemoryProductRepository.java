@@ -4,6 +4,7 @@ import ir.ac.store.model.*;
 import java.util.*;
 
 public final class InMemoryProductRepository implements ProductRepository {
+    private final AvailableId availableId = new AvailableId();
     private final Map<Integer, Product> rows = new LinkedHashMap<>();
     private final List<InventoryChange> changes = new ArrayList<>();
     private final Map<Integer, Category> categories = new LinkedHashMap<>();
@@ -18,7 +19,7 @@ public final class InMemoryProductRepository implements ProductRepository {
 
     @Override
     public int nextId() {
-        return rows.size() + 1;
+        return availableId.findIn(rows.keySet());
     }
 
     @Override

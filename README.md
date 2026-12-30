@@ -7,7 +7,7 @@ A Persian-language Java console application for browsing products, managing a ca
 | Author | Student number | Phase 3 work |
 | --- | --- | --- |
 | [Melika Taheri Soufi](https://github.com/sooofi2004) | 40113017 | Layer design, repositories, service wiring, contract tests and documentation |
-| [Paria Gharakhani](https://github.com/pariagh84) | 40313429 | Order reservation and payment record tests |
+| [Paria Gharakhani](https://github.com/pariagh84) | 40313429 | Order and payment tests, ID allocation and regression tests, contract corrections, report and packaging |
 
 ## Run the integrated store
 
@@ -48,7 +48,7 @@ The integrated version retains Phase 2's input validation fix and its regression
 | [repository](src/main/java/ir/ac/store/repository/) | Six contracts define 34 methods. Missing records return an empty optional or list. A storage failure raises `DataAccessException`. |
 | [model](src/main/java/ir/ac/store/model/) | Value objects and entities enforce rules such as whole-rial prices and valid order transitions. |
 
-[Main](src/main/java/ir/ac/store/Main.java) selects the clock, password hasher, notifier and gateway. [StoreApplication](src/main/java/ir/ac/store/service/StoreApplication.java) creates and injects shared repositories. For example, the catalog reads the same reviews that the review service saves. The store assumes sequential IDs, a single CLI thread and no cross-repository transactions.
+[Main](src/main/java/ir/ac/store/Main.java) selects the clock, password hasher, notifier and gateway. [StoreApplication](src/main/java/ir/ac/store/service/StoreApplication.java) creates and injects shared repositories. For example, the catalog reads the same reviews that the review service saves. Each nextId() lookup returns the smallest unused positive ID without reserving it. The CLI is single-threaded and writes across repositories are not transactional.
 
 ## Try a purchase
 
@@ -60,25 +60,29 @@ The integrated version retains Phase 2's input validation fix and its regression
 
 ## Tests
 
-The [integrated test suite](src/test/java/ir/ac/store/) contains **59 test methods**.
+The [integrated test suite](src/test/java/ir/ac/store/) contains **60 test methods**.
 
 | Scope | Methods |
 | --- | ---: |
 | StoreAcceptanceTest | 47 |
 | StoreCliTest | 3 |
-| RepositoryContractTest | 4 |
+| RepositoryContractTest | 5 |
 | OrderRepositoryTest | 2 |
 | PaymentRepositoryTest | 2 |
 | RulesTest | 1 |
 
-Run `mvn clean test` for the whole suite. Maven writes results to `target/surefire-reports/`. The output of a complete run is in [evidence/phase-3](evidence/phase-3/maven-verify.txt). To run only the eight repository tests, use
+Run `mvn clean test` for the whole suite. Maven writes results to `target/surefire-reports/`. The output of a complete run is in [evidence/phase-3](evidence/phase-3/maven-verify.txt). To run only the nine repository tests, use
 
 ```sh
 mvn -Dtest=RepositoryContractTest,OrderRepositoryTest,PaymentRepositoryTest test
 ```
 
-The [earlier verification notes](docs/verification-fa.md) cover an intermediate 54-test build. The two order tests and two payment tests brought Phase 3 to 58. Integration retained the additional Phase 2 `RulesTest`.
+The [earlier verification notes](docs/verification-fa.md) cover an intermediate 54-test build. The two order tests and two payment tests brought Phase 3 to 58. Integration retained the additional Phase 2 `RulesTest`, bringing the count to 59. The 60th test checks nonconsecutive keys and repeated ID lookups across five repositories.
 
 ## Collaboration
 
-Melika worked on layer design, repositories, service wiring, contract tests and documentation. Paria tested order reservations and payment records. The original personal branch reviews are [member-1](https://github.com/sooofi2004/Software_Design_AUT_Phase3/pull/5) and [paria](https://github.com/sooofi2004/Software_Design_AUT_Phase3/pull/11). In this repository, `member-1` is Melika's personal branch and `paria` is Paria's. Feature branches merge into a personal branch, then into `develop` after review by the other member, and finally into `main`.
+Melika worked on layer design, repositories, service wiring, contract tests and documentation. Paria tested reservations and payments, fixed ID allocation, updated contracts and the report, and packaged the application. The original personal branch reviews are [member-1](https://github.com/sooofi2004/Software_Design_AUT_Phase3/pull/5) and [paria](https://github.com/sooofi2004/Software_Design_AUT_Phase3/pull/11). In this repository, `member-1` is Melika's personal branch and `paria` is Paria's.
+
+Phase 3 began in a separate repository and moved here through [#19](https://github.com/pariagh84/Software_Design_AUT/pull/19). [#26](https://github.com/pariagh84/Software_Design_AUT/pull/26) merged directly from `paria` to `main`. [#21](https://github.com/pariagh84/Software_Design_AUT/pull/21), [#25](https://github.com/pariagh84/Software_Design_AUT/pull/25) and [#28](https://github.com/pariagh84/Software_Design_AUT/pull/28) have no recorded approval from the other member. Correcting the authorship of five commits changed historical commit IDs.
+
+The required path is a feature PR to the author's personal branch, a PR to `develop` approved by the other member, then a release PR to `main`.

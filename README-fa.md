@@ -7,7 +7,7 @@
 | عضو گروه | شمارهٔ دانشجویی | مسئولیت در فاز سوم |
 | --- | --- | --- |
 | [ملیکا طاهری صوفی](https://github.com/sooofi2004) | 40113017 | طراحی لایه‌ها، پیاده‌سازی مخزن‌ها، تزریق وابستگی، آزمون قراردادها و مستندسازی |
-| [پریا قره خانی](https://github.com/pariagh84) | 40313429 | آزمون رزرو و لغو سفارش، سوابق پرداخت، تلاش مجدد و خطای ثبت تکراری |
+| [پریا قره خانی](https://github.com/pariagh84) | 40313429 | آزمون رزرو و لغو سفارش، سوابق پرداخت، تلاش مجدد و خطای ثبت تکراری، اصلاح و آزمون شناسه‌ها، قراردادها، گزارش و بسته‌بندی |
 
 ## اجرای نسخهٔ تلفیقی
 
@@ -49,7 +49,7 @@ java -jar target/online-store-1.0.0.jar
 
 [Main](src/main/java/ir/ac/store/Main.java) ساعت، هش‌کنندهٔ رمز، اعلان و درگاه را انتخاب می‌کند. [StoreApplication](src/main/java/ir/ac/store/service/StoreApplication.java) مخزن‌ها را می‌سازد و نمونه‌های مشترک را از طریق سازنده به سرویس‌ها می‌دهد. برای مثال، کاتالوگ از همان مخزنی امتیازها را می‌خواند که سرویس نظرات در آن می‌نویسد.
 
-نبود داده با `Optional.empty()` یا فهرست خالی نمایش داده می‌شود. خطای دسترسی به داده با `DataAccessException` گزارش می‌شود. برنامه تک‌ریسمانی است و بازگردانی خودکار چند عملیات روی مخزن‌های مختلف را تضمین نمی‌کند.
+نبود داده با `Optional.empty()` یا فهرست خالی نمایش داده می‌شود. خطای دسترسی به داده با `DataAccessException` گزارش می‌شود. متد `nextId()` کوچک‌ترین شناسهٔ مثبت آزاد را بدون رزرو برمی‌گرداند. برنامه تک‌ریسمانی است و بازگردانی خودکار چند عملیات روی مخزن‌های مختلف را تضمین نمی‌کند.
 
 ## راهنمای منوها
 
@@ -77,25 +77,29 @@ java -jar target/online-store-1.0.0.jar
 
 ## آزمون‌ها
 
-[مجموعهٔ تلفیقی](src/test/java/ir/ac/store/) شامل **۵۹ متد آزمون** است.
+[مجموعهٔ تلفیقی](src/test/java/ir/ac/store/) شامل **۶۰ متد آزمون** است.
 
 | کلاس | تعداد |
 | --- | ---: |
 | StoreAcceptanceTest | ۴۷ |
 | StoreCliTest | ۳ |
-| RepositoryContractTest | ۴ |
+| RepositoryContractTest | ۵ |
 | OrderRepositoryTest | ۲ |
 | PaymentRepositoryTest | ۲ |
 | RulesTest | ۱ |
 
-دستور `mvn clean test` کل مجموعه را اجرا می‌کند. گزارش‌ها در `target/surefire-reports/` قرار می‌گیرند. خروجی یک اجرای کامل در [evidence/phase-3](evidence/phase-3/maven-verify.txt) آمده است. برای اجرای هشت آزمون مخزن از دستور زیر استفاده کنید.
+دستور `mvn clean test` کل مجموعه را اجرا می‌کند. گزارش‌ها در `target/surefire-reports/` قرار می‌گیرند. خروجی یک اجرای کامل در [evidence/phase-3](evidence/phase-3/maven-verify.txt) آمده است. برای اجرای نه آزمون مخزن از دستور زیر استفاده کنید.
 
 ```sh
 mvn -Dtest=RepositoryContractTest,OrderRepositoryTest,PaymentRepositoryTest test
 ```
 
-عدد ۵۴ در [گزارش بررسی قبلی](docs/verification-fa.md) مربوط به نسخهٔ میانی است. چهار آزمون سفارش و پرداخت تعداد را به ۵۸ رساندند. پس از حفظ آزمون `RulesTest` فاز دوم، مجموعهٔ تلفیقی ۵۹ متد دارد.
+عدد ۵۴ در [گزارش بررسی قبلی](docs/verification-fa.md) مربوط به نسخهٔ میانی است. چهار آزمون سفارش و پرداخت تعداد را به ۵۸ رساندند. پس از حفظ آزمون `RulesTest` فاز دوم، تعداد به ۵۹ رسید. آزمون شصتم شناسه‌های ناپیوسته و خواندن چندبارهٔ شناسه را در پنج مخزن بررسی می‌کند.
 
 ## همکاری گروهی
 
-بازبینی متقابل شاخه‌های [ملیکا](https://github.com/sooofi2004/Software_Design_AUT_Phase3/pull/5) و [پریا](https://github.com/sooofi2004/Software_Design_AUT_Phase3/pull/11) در مخزن اولیهٔ فاز سوم ثبت شده است. در این مخزن، `member-1` شاخهٔ شخصی ملیکا و `paria` شاخهٔ شخصی پریاست. هر تغییر از شاخهٔ قابلیت به شاخهٔ شخصی، سپس با بازبینی عضو دیگر به `develop` و در پایان به `main` می‌رسد.
+بازبینی متقابل شاخه‌های [ملیکا](https://github.com/sooofi2004/Software_Design_AUT_Phase3/pull/5) و [پریا](https://github.com/sooofi2004/Software_Design_AUT_Phase3/pull/11) در مخزن اولیهٔ فاز سوم ثبت شده است. در این مخزن، `member-1` شاخهٔ شخصی ملیکا و `paria` شاخهٔ شخصی پریاست.
+
+توسعهٔ فاز سوم در مخزنی جدا شروع شد و با [درخواست ۱۹](https://github.com/pariagh84/Software_Design_AUT/pull/19) به این مخزن منتقل شد. [درخواست ۲۶](https://github.com/pariagh84/Software_Design_AUT/pull/26) مستقیم از `paria` به `main` رفت. برای درخواست‌های [۲۱](https://github.com/pariagh84/Software_Design_AUT/pull/21)، [۲۵](https://github.com/pariagh84/Software_Design_AUT/pull/25) و [۲۸](https://github.com/pariagh84/Software_Design_AUT/pull/28) تأیید رسمی عضو دیگر ثبت نشده است. اصلاح نام نویسندهٔ پنج کامیت باعث تغییر شناسه‌های تاریخچه شد.
+
+طبق صورت پروژه، هر قابلیت با درخواست ادغام وارد شاخهٔ شخصی می‌شود. درخواست ادغام شاخهٔ شخصی در `develop` به تأیید عضو دیگر نیاز دارد. در پایان، نسخهٔ تأییدشده از `develop` به `main` منتقل می‌شود.

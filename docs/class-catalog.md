@@ -337,6 +337,15 @@ public final class UserService {
 
 ## مخزن‌ها · `ir.ac.store.repository`
 
+### AvailableId
+
+```java
+final class AvailableId {
+  AvailableId();
+  int findIn(Set<Integer>);
+}
+```
+
 ### CartRepository
 
 ```java
