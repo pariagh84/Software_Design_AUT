@@ -43,4 +43,4 @@ Run `mvn test` from the root. StoreAcceptanceTest and StoreCliTest exercise the 
 
 To run only the repository contract checks, use `mvn -Dtest=RepositoryContractTest test` from the project root. Run the full suite with `mvn clean test` before integration; Maven writes individual test reports to `target/surefire-reports/`.
 
-Melika Taheri Soufi (member-1) handles layer design, repositories, service wiring, contract tests and the workbook. Paria Gharakhani (member-2) is assigned order and payment repository verification and peer review. Each feature targets its owner's personal branch. Review each personal branch before merging to develop, then promote tested develop to main.
+Melika Taheri Soufi (member-1) handles layer design, repositories, service wiring, contract tests and the workbook. Paria Gharakhani (paria) is assigned order and payment repository verification and peer review. Each feature targets its owner's personal branch. Review each personal branch before merging to develop, then promote tested develop to main.
