@@ -13,7 +13,7 @@
 | US09 | جزئیات محصول | `ProductService.details; averageRating; ReviewService.reviews` | محصولات / ۲ | نام، شرح، قیمت، مسیر تصاویر، موجودی، دسته، امتیاز و نظرات. | DS04 |
 | US10 | جستجو | `ProductService.search` | محصولات / ۳ | حداکثر ۱۰۰ نویسه، فقط فعال‌ها و پیام روشن برای نتیجه خالی. | DS04 |
 | US11 | فیلتر | `ProductFilter; ProductService.search` | محصولات / ۴ | دسته موجود، قیمت نامنفی و بازه صحیح، برند، حداقل امتیاز و موجود بودن. | DS04 |
-| US12 | مرتب‌سازی | `ProductService.search; comparator` | محصولات / ۴ | فقط پنج مقدار SortOption؛ شناسه معیار رفع تساوی است. | DS04 |
+| US12 | مرتب‌سازی | `ProductService.search; InMemoryProductRepository.comparator` | محصولات / ۴ | فقط پنج مقدار SortOption؛ شناسه معیار رفع تساوی است. | DS04 |
 | US13 | مشاهده دسته‌ها | `ProductService.categories` | محصولات / ۵ | فقط دسته فعال با نام غیرخالی. | DS04 |
 | US14 | محصولات یک دسته | `ProductService.productsInCategory` | محصولات / ۶ | وجود و فعال بودن دسته، محصول فعال و پیام نتیجه خالی. | DS04 |
 | US15 | افزودن به سبد | `CartService.addProduct` | سبد / ۱ | تعداد تجمیعی از موجودی بیشتر نمی‌شود؛ ردیف تکراری ایجاد نمی‌شود. | DS05 |
