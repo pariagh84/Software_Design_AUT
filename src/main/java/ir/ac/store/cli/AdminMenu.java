@@ -1,8 +1,6 @@
 package ir.ac.store.cli;
 
 import ir.ac.store.model.OrderStatus;
-import ir.ac.store.model.Role;
-import ir.ac.store.model.Rules;
 import ir.ac.store.service.OrderService;
 import ir.ac.store.service.ProductService;
 import ir.ac.store.service.UserService;
@@ -25,7 +23,7 @@ public final class AdminMenu {
     }
 
     public void open() {
-        Rules.require(users.profile().role() == Role.ADMIN, "این بخش فقط برای مدیر است");
+        users.checkAdminAccess();
         io.show(
                 "1 موجودی | 2 تغییر موجودی | 3 تاریخچه موجودی | 4 ایجاد محصول | 5 ویرایش محصول | 6"
                         + " غیرفعال کردن");

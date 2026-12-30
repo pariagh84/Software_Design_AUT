@@ -1,5 +1,8 @@
 package ir.ac.store.service;
 
+import ir.ac.store.repository.*;
+import ir.ac.store.model.ResetChallenge;
+
 import ir.ac.store.model.Address;
 import ir.ac.store.model.Contact;
 import ir.ac.store.model.Role;
@@ -9,7 +12,6 @@ import ir.ac.store.model.User;
 
 import java.time.Clock;
 import java.time.Duration;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -17,15 +19,17 @@ import java.util.UUID;
 public final class UserService {
     private static final Duration RESET_TOKEN_LIFETIME = Duration.ofMinutes(10);
 
-    private final StoreState state;
+    private final UserRepository userRepo;
+    private final CartRepository cartRepo;
     private final PasswordHasher hasher;
     private final ResetNotifier notifier;
     private final Clock clock;
-    private final Map<Integer, ResetChallenge> challenges = new HashMap<>();
     private Integer currentUserId;
 
-    UserService(StoreState state, PasswordHasher hasher, ResetNotifier notifier, Clock clock) {
-        this.state = state;
+    UserService(UserRepository userRepo,
+            CartRepository cartRepo, PasswordHasher hasher, ResetNotifier notifier, Clock clock) {
+        this.userRepo = userRepo;
+        this.cartRepo = cartRepo;
         this.hasher = hasher;
         this.notifier = notifier;
         this.clock = clock;
@@ -39,10 +43,9 @@ public final class UserService {
         Contact normalizedContact = new Contact(contact);
         ensureUnique(normalizedContact, null);
         User user =
-                new User(state.nextUserId, normalizedContact, name, hasher.hash(password), role);
-        state.users.put(user.id(), user);
-        state.carts.put(user.id(), new ShoppingCart(user.id()));
-        state.nextUserId++;
+                new User(userRepo.nextId(), normalizedContact, name, hasher.hash(password), role);
+        userRepo.save(user);
+        cartRepo.save(new ShoppingCart(user.id()));
         return profileOf(user);
     }
 
@@ -63,7 +66,11 @@ public final class UserService {
 
     User requireUser() {
         Rules.require(currentUserId != null, "ابتدا وارد حساب شوید");
-        return state.users.get(currentUserId);
+        return userRepo.findById(currentUserId).orElseThrow(() -> new DataAccessException("دسترسی به حساب ممکن نیست"));
+    }
+
+    public void checkAdminAccess() {
+        requireAdmin();
     }
 
     User requireAdmin() {
@@ -81,20 +88,28 @@ public final class UserService {
         Contact normalizedContact = new Contact(contact);
         ensureUnique(normalizedContact, user.id());
         user.updateProfile(name, normalizedContact);
-        challenges.remove(user.id());
+        userRepo.save(user);
+        userRepo.clearChallenge(user.id());
         return profileOf(user);
     }
 
     public int addAddress(Address address, boolean makeDefault) {
-        return requireUser().addAddress(address, makeDefault);
+        User user = requireUser();
+        int key = user.addAddress(address, makeDefault);
+        userRepo.save(user);
+        return key;
     }
 
     public void editAddress(int key, Address address, boolean makeDefault) {
-        requireUser().editAddress(key, address, makeDefault);
+        User user = requireUser();
+        user.editAddress(key, address, makeDefault);
+        userRepo.save(user);
     }
 
     public void removeAddress(int key) {
-        requireUser().removeAddress(key);
+        User user = requireUser();
+        user.removeAddress(key);
+        userRepo.save(user);
     }
 
     public Map<Integer, Address> addresses() {
@@ -105,8 +120,7 @@ public final class UserService {
         User user = findByContact(new Contact(contact));
         Rules.require(user != null, "این اطلاعات تماس ثبت نشده است");
         String token = UUID.randomUUID().toString();
-        challenges.put(
-                user.id(),
+        userRepo.saveChallenge(
                 new ResetChallenge(user.id(), token, clock.instant().plus(RESET_TOKEN_LIFETIME)));
         notifier.send(user.contact(), token);
     }
@@ -114,7 +128,7 @@ public final class UserService {
     public void resetPassword(String contact, String token, String newPassword) {
         User user = findByContact(new Contact(contact));
         Rules.require(user != null, "این اطلاعات تماس ثبت نشده است");
-        ResetChallenge challenge = challenges.get(user.id());
+        ResetChallenge challenge = userRepo.challengeFor(user.id()).orElse(null);
         Rules.require(
                 challenge != null
                         && challenge.token().equals(token)
@@ -122,17 +136,15 @@ public final class UserService {
                 "کد بازیابی نامعتبر یا منقضی است");
         String hash = hasher.hash(newPassword);
         user.changePasswordHash(hash);
-        challenges.remove(user.id());
+        userRepo.save(user);
+        userRepo.clearChallenge(user.id());
         if (Integer.valueOf(user.id()).equals(currentUserId)) {
             logout();
         }
     }
 
     private User findByContact(Contact contact) {
-        return state.users.values().stream()
-                .filter(user -> user.contact().equals(contact))
-                .findFirst()
-                .orElse(null);
+        return userRepo.findByContact(contact).orElse(null);
     }
 
     private void ensureUnique(Contact contact, Integer exceptId) {
