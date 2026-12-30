@@ -1,4 +1,5 @@
 package ir.ac.store.service;
+import ir.ac.store.model.ResetChallenge;
 
 import ir.ac.store.model.Address;
 import ir.ac.store.model.Contact;
