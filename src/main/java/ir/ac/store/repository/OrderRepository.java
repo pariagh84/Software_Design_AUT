@@ -6,19 +6,19 @@ import java.util.*;
 /** Single-threaded store. Lists are immutable snapshots in insertion order unless sorted. */
 public interface OrderRepository {
     /**
-     * US21. Return the next unused positive ID without reserving it.
-     * @throws DataAccessException if storage cannot complete the operation
+     * US21. Return the smallest unused positive ID without reserving it.
+     * @throws DataAccessException if all positive IDs are used or storage fails
      */
     int nextId();
 
     /**
-     * US21,23,25,36. Insert or replace by ID. Subsequent reads see this value.
+     * US21 (checkout and cancellation),23,25,36. Insert or replace by ID. Subsequent reads see this value.
      * @throws DataAccessException if storage cannot complete the operation
      */
     void save(Order value);
 
     /**
-     * US22–25,27,36. Return the record for this ID or empty if absent.
+     * US21* (cancel),22–25,27,36. Return the record for this ID or empty if absent.
      * @throws DataAccessException if storage cannot complete the operation
      */
     Optional<Order> findById(int id);

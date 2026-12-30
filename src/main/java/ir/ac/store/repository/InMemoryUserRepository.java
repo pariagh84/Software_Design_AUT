@@ -4,12 +4,13 @@ import ir.ac.store.model.*;
 import java.util.*;
 
 public final class InMemoryUserRepository implements UserRepository {
+    private final AvailableId availableId = new AvailableId();
     private final Map<Integer, User> rows = new LinkedHashMap<>();
     private final Map<Integer, ResetChallenge> resets = new HashMap<>();
 
     @Override
     public int nextId() {
-        return rows.size() + 1;
+        return availableId.findIn(rows.keySet());
     }
 
     @Override

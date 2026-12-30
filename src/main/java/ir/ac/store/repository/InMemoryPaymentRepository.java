@@ -4,11 +4,12 @@ import ir.ac.store.model.*;
 import java.util.*;
 
 public final class InMemoryPaymentRepository implements PaymentRepository {
+    private final AvailableId availableId = new AvailableId();
     private final Map<Integer, Payment> rows = new LinkedHashMap<>();
 
     @Override
     public int nextId() {
-        return rows.size() + 1;
+        return availableId.findIn(rows.keySet());
     }
 
     @Override
