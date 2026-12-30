@@ -99,7 +99,3 @@ mvn -Dtest=RepositoryContractTest,OrderRepositoryTest,PaymentRepositoryTest test
 ## همکاری گروهی
 
 بازبینی متقابل شاخه‌های [ملیکا](https://github.com/sooofi2004/Software_Design_AUT_Phase3/pull/5) و [پریا](https://github.com/sooofi2004/Software_Design_AUT_Phase3/pull/11) در مخزن اولیهٔ فاز سوم ثبت شده است. در این مخزن، `member-1` شاخهٔ شخصی ملیکا و `paria` شاخهٔ شخصی پریاست.
-
-توسعهٔ فاز سوم در مخزنی جدا شروع شد و با [درخواست ۱۹](https://github.com/pariagh84/Software_Design_AUT/pull/19) به این مخزن منتقل شد. [درخواست ۲۶](https://github.com/pariagh84/Software_Design_AUT/pull/26) مستقیم از `paria` به `main` رفت. برای درخواست‌های [۲۱](https://github.com/pariagh84/Software_Design_AUT/pull/21)، [۲۵](https://github.com/pariagh84/Software_Design_AUT/pull/25) و [۲۸](https://github.com/pariagh84/Software_Design_AUT/pull/28) تأیید رسمی عضو دیگر ثبت نشده است. اصلاح نام نویسندهٔ پنج کامیت باعث تغییر شناسه‌های تاریخچه شد.
-
-طبق صورت پروژه، هر قابلیت با درخواست ادغام وارد شاخهٔ شخصی می‌شود. درخواست ادغام شاخهٔ شخصی در `develop` به تأیید عضو دیگر نیاز دارد. در پایان، نسخهٔ تأییدشده از `develop` به `main` منتقل می‌شود.
