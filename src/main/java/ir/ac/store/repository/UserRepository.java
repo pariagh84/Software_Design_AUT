@@ -6,8 +6,8 @@ import java.util.*;
 /** Single-threaded store. Lists are immutable snapshots in insertion order unless sorted. */
 public interface UserRepository {
     /**
-     * US01. Return the next unused positive ID without reserving it.
-     * @throws DataAccessException if storage cannot complete the operation
+     * US01. Return the smallest unused positive ID without reserving it.
+     * @throws DataAccessException if all positive IDs are used or storage fails
      */
     int nextId();
 

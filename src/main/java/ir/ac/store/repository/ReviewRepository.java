@@ -6,8 +6,8 @@ import java.util.*;
 /** Single-threaded store. Lists are immutable snapshots in insertion order unless sorted. */
 public interface ReviewRepository {
     /**
-     * US30,31. Return the next unused positive ID without reserving it.
-     * @throws DataAccessException if storage cannot complete the operation
+     * US30,31. Return the smallest unused positive ID without reserving it.
+     * @throws DataAccessException if all positive IDs are used or storage fails
      */
     int nextId();
 
@@ -30,7 +30,7 @@ public interface ReviewRepository {
     List<Review> forProduct(int productId);
 
     /**
-     * US11,12. Return all reviews for one-pass ranking, empty if none.
+     * US11,12 (rating filter, popularity or rating sort). Return all reviews for one-pass ranking, empty if none.
      * @throws DataAccessException if storage cannot complete the operation
      */
     List<Review> all();
