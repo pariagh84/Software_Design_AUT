@@ -1,10 +1,13 @@
 # Online Store · AUT Software Design
 
-[راهنمای فارسی](README-fa.md) · [Phase 2 design](docs/phase-two-design.pdf) · [Phase 3 layers](docs/layer-design.md) · [36 user stories](docs/traceability-fa.md)
+[راهنمای فارسی](README-fa.md) · [Phase 2 design](docs/phase-two-design.pdf) · [Phase 3 layers](docs/layer-design.md) · [Phase 3 report](docs/phase-three-report.pdf) · [36 user stories](docs/traceability-fa.md)
 
 A Persian-language Java console application for browsing products, managing a cart, placing orders, retrying simulated payments and reviewing purchases. Administrators manage products, inventory and order fulfillment.
 
-**Authors** · [Melika Taheri Soufi](https://github.com/sooofi2004) and [Paria Gharakhani](https://github.com/pariagh84)
+| Author | Student number | Phase 3 work |
+| --- | --- | --- |
+| [Melika Taheri Soufi](https://github.com/sooofi2004) | 40113017 | Layer design, repositories, service wiring, contract tests and documentation |
+| [Paria Gharakhani](https://github.com/pariagh84) | 40313429 | Order reservation and payment record tests |
 
 ## Run the integrated store
 
@@ -32,9 +35,9 @@ Each launch starts with a book and a keyboard. The demo administrator uses `admi
 | Phase | Design decisions | References |
 | --- | --- | --- |
 | 2 · Domain design and SOLID | Model accounts, products, orders and payments. Separate the payment gateway and password handling from business rules. Keep quantities positive and order transitions explicit. | [UML diagrams](docs/uml/) · [Domain stories](docs/domain-stories-fa.md) · [Phase 2 snapshot](https://github.com/pariagh84/Software_Design_AUT/tree/archive/phase-2) |
-| 3 · Layered architecture | Preserve the same user stories while moving lookups and writes behind six repository interfaces. Share the in-memory implementations through constructor injection. | [Layer and contract tables](docs/layer-design.md) · [Integration PR #19](https://github.com/pariagh84/Software_Design_AUT/pull/19) |
+| 3 · Layered architecture | Preserve the same user stories while moving lookups and writes behind six repository interfaces. Share the in-memory implementations through constructor injection. | [Layer and contract tables](docs/layer-design.md) · [Report](docs/phase-three-report.pdf) · [Integration PR #19](https://github.com/pariagh84/Software_Design_AUT/pull/19) |
 
-The integrated version retains Phase 2's input validation fix and its regression test. The UML diagrams, class catalog, glossary and files in `evidence/` document earlier versions.
+The integrated version retains Phase 2's input validation fix and its regression test. The [class catalog](docs/class-catalog.md) and [glossary](docs/glossary-fa.md) describe the current code. The UML diagrams and the files directly inside `evidence/` document earlier versions.
 
 ## Follow a request through the code
 
@@ -68,7 +71,7 @@ The [integrated test suite](src/test/java/ir/ac/store/) contains **59 test metho
 | PaymentRepositoryTest | 2 |
 | RulesTest | 1 |
 
-Run `mvn clean test` for the whole suite. Maven writes results to `target/surefire-reports/`. To run only the eight repository tests, use
+Run `mvn clean test` for the whole suite. Maven writes results to `target/surefire-reports/`. The output of a complete run is in [evidence/phase-3](evidence/phase-3/maven-verify.txt). To run only the eight repository tests, use
 
 ```sh
 mvn -Dtest=RepositoryContractTest,OrderRepositoryTest,PaymentRepositoryTest test
@@ -78,4 +81,4 @@ The [earlier verification notes](docs/verification-fa.md) cover an intermediate 
 
 ## Collaboration
 
-Melika worked on layer design, repositories, service wiring, contract tests and documentation. Paria tested order reservations and payment records. The original personal branch reviews are [member-1](https://github.com/sooofi2004/Software_Design_AUT_Phase3/pull/5) and [paria](https://github.com/sooofi2004/Software_Design_AUT_Phase3/pull/11). The team integrated the changes on `develop` and released them to `main`.
+Melika worked on layer design, repositories, service wiring, contract tests and documentation. Paria tested order reservations and payment records. The original personal branch reviews are [member-1](https://github.com/sooofi2004/Software_Design_AUT_Phase3/pull/5) and [paria](https://github.com/sooofi2004/Software_Design_AUT_Phase3/pull/11). In this repository, `member-1` is Melika's personal branch and `paria` is Paria's. Feature branches merge into a personal branch, then into `develop` after review by the other member, and finally into `main`.
