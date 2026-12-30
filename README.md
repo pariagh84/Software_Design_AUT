@@ -82,7 +82,3 @@ The [earlier verification notes](docs/verification-fa.md) cover an intermediate 
 ## Collaboration
 
 Melika worked on layer design, repositories, service wiring, contract tests and documentation. Paria tested reservations and payments, fixed ID allocation, updated contracts and the report, and packaged the application. The original personal branch reviews are [member-1](https://github.com/sooofi2004/Software_Design_AUT_Phase3/pull/5) and [paria](https://github.com/sooofi2004/Software_Design_AUT_Phase3/pull/11). In this repository, `member-1` is Melika's personal branch and `paria` is Paria's.
-
-Phase 3 began in a separate repository and moved here through [#19](https://github.com/pariagh84/Software_Design_AUT/pull/19). [#26](https://github.com/pariagh84/Software_Design_AUT/pull/26) merged directly from `paria` to `main`. [#21](https://github.com/pariagh84/Software_Design_AUT/pull/21), [#25](https://github.com/pariagh84/Software_Design_AUT/pull/25) and [#28](https://github.com/pariagh84/Software_Design_AUT/pull/28) have no recorded approval from the other member. Correcting the authorship of five commits changed historical commit IDs.
-
-The required path is a feature PR to the author's personal branch, a PR to `develop` approved by the other member, then a release PR to `main`.
