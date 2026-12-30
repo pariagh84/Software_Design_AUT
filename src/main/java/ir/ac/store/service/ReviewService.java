@@ -1,5 +1,7 @@
 package ir.ac.store.service;
 
+import ir.ac.store.repository.*;
+
 import ir.ac.store.model.Review;
 import ir.ac.store.model.Rules;
 import ir.ac.store.model.User;
@@ -9,19 +11,19 @@ import java.util.List;
 
 /** Purchase eligibility is checked for both text and rating. */
 public final class ReviewService {
-    private final StoreState state;
+    private final ReviewRepository reviewRepo;
     private final UserService users;
     private final ProductService products;
     private final PurchaseHistory purchases;
     private final Clock clock;
 
     ReviewService(
-            StoreState state,
+            ReviewRepository reviewRepo,
             UserService users,
             ProductService products,
             PurchaseHistory purchases,
             Clock clock) {
-        this.state = state;
+        this.reviewRepo = reviewRepo;
         this.users = users;
         this.products = products;
         this.purchases = purchases;
@@ -43,15 +45,8 @@ public final class ReviewService {
         Rules.require(
                 purchases.hasPurchased(user.id(), productId),
                 "فقط خریدار محصول می‌تواند نظر یا امتیاز بدهد");
-        Review previous =
-                state.reviews.values().stream()
-                        .filter(
-                                review ->
-                                        review.userId() == user.id()
-                                                && review.productId() == productId)
-                        .findFirst()
-                        .orElse(null);
-        int id = previous == null ? state.nextReviewId : previous.id();
+        Review previous = reviewRepo.find(user.id(), productId).orElse(null);
+        int id = previous == null ? reviewRepo.nextId() : previous.id();
         Review review =
                 new Review(
                         id,
@@ -60,17 +55,13 @@ public final class ReviewService {
                         text != null ? text : previous == null ? null : previous.text(),
                         rating != null ? rating : previous == null ? null : previous.rating(),
                         clock.instant());
-        state.reviews.put(id, review);
-        if (previous == null) {
-            state.nextReviewId++;
-        }
+        reviewRepo.save(review);
         return new ReviewView(review.id(), review.text(), review.rating());
     }
 
     public List<ReviewView> reviews(int productId) {
         products.requireProduct(productId);
-        return state.reviews.values().stream()
-                .filter(review -> review.productId() == productId)
+        return reviewRepo.forProduct(productId).stream()
                 .map(review -> new ReviewView(review.id(), review.text(), review.rating()))
                 .toList();
     }

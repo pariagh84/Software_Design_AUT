@@ -1,5 +1,7 @@
 package ir.ac.store.service;
 
+import ir.ac.store.repository.*;
+
 import ir.ac.store.model.Money;
 import ir.ac.store.model.OrderItem;
 import ir.ac.store.model.Product;
@@ -11,18 +13,19 @@ import java.util.List;
 
 /** No owner ID or price is accepted from the caller: identity comes from the session. */
 public final class CartService {
-    private final StoreState state;
+    private final CartRepository cartRepo;
     private final UserService users;
     private final ProductService products;
 
-    CartService(StoreState state, UserService users, ProductService products) {
-        this.state = state;
+    CartService(CartRepository cartRepo, UserService users, ProductService products) {
+        this.cartRepo = cartRepo;
         this.users = users;
         this.products = products;
     }
 
     ShoppingCart currentCart() {
-        return state.carts.get(users.requireUser().id());
+        return cartRepo.findByOwner(users.requireUser().id())
+                .orElseThrow(() -> new DataAccessException("دسترسی به سبد ممکن نیست"));
     }
 
     public void addProduct(int productId, int quantity) {
@@ -32,6 +35,7 @@ public final class CartService {
         Rules.require(total <= Integer.MAX_VALUE, "تعداد بیش از حد مجاز است");
         products.requireAvailable(productId, (int) total);
         cart.put(productId, new Quantity((int) total));
+        cartRepo.save(cart);
     }
 
     public void changeQuantity(int productId, int quantity) {
@@ -40,14 +44,19 @@ public final class CartService {
         Quantity checked = new Quantity(quantity);
         products.requireAvailable(productId, checked.value());
         cart.put(productId, checked);
+        cartRepo.save(cart);
     }
 
     public void removeProduct(int productId) {
-        currentCart().remove(productId);
+        ShoppingCart cart = currentCart();
+        cart.remove(productId);
+        cartRepo.save(cart);
     }
 
     public void clear() {
-        currentCart().clear();
+        ShoppingCart cart = currentCart();
+        cart.clear();
+        cartRepo.save(cart);
     }
 
     public CartView view() {

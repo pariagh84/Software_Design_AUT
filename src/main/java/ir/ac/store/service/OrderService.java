@@ -1,5 +1,7 @@
 package ir.ac.store.service;
 
+import ir.ac.store.repository.*;
+
 import ir.ac.store.model.Address;
 import ir.ac.store.model.Order;
 import ir.ac.store.model.OrderStatus;
@@ -11,19 +13,19 @@ import java.util.List;
 
 /** Order orchestration in a single-threaded process. */
 public final class OrderService {
-    private final StoreState state;
+    private final OrderRepository orderRepo;
     private final UserService users;
     private final ProductService products;
     private final CartService carts;
     private final Clock clock;
 
     OrderService(
-            StoreState state,
+            OrderRepository orderRepo,
             UserService users,
             ProductService products,
             CartService carts,
             Clock clock) {
-        this.state = state;
+        this.orderRepo = orderRepo;
         this.users = users;
         this.products = products;
         this.carts = carts;
@@ -41,22 +43,21 @@ public final class OrderService {
         CartView view = carts.startCheckout();
         Order order =
                 new Order(
-                        state.nextOrderId,
+                        orderRepo.nextId(),
                         user.id(),
                         view.items(),
                         address,
                         OrderStatus.PENDING_PAYMENT,
                         clock.instant());
         products.reserve(order.items(), user.id());
-        state.orders.put(order.id(), order);
-        state.nextOrderId++;
+        orderRepo.save(order);
         carts.clear();
         return order;
     }
 
     public List<Order> myOrders() {
         int owner = users.requireUser().id();
-        return state.orders.values().stream().filter(order -> order.userId() == owner).toList();
+        return orderRepo.forOwner(owner);
     }
 
     public Order details(int id) {
@@ -67,16 +68,14 @@ public final class OrderService {
     }
 
     Order requireOrder(int id) {
-        Order order = state.orders.get(id);
+        Order order = orderRepo.findById(id).orElse(null);
         Rules.require(order != null, "سفارش وجود ندارد");
         return order;
     }
 
     public List<Order> allOrders(OrderStatus status) {
         users.requireAdmin();
-        return state.orders.values().stream()
-                .filter(order -> status == null || order.status() == status)
-                .toList();
+        return orderRepo.byStatus(status);
     }
 
     public Order adminDetails(int id) {
@@ -85,7 +84,7 @@ public final class OrderService {
     }
 
     void markPaid(Order order) {
-        state.orders.put(order.id(), order.transitionTo(OrderStatus.PAID));
+        orderRepo.save(order.transitionTo(OrderStatus.PAID));
     }
 
     public void advanceOrder(int id, OrderStatus status) {
@@ -93,23 +92,17 @@ public final class OrderService {
         Rules.require(
                 status == OrderStatus.SHIPPED || status == OrderStatus.DELIVERED,
                 "مدیر فقط ارسال و تحویل را ثبت می‌کند");
-        state.orders.put(id, requireOrder(id).transitionTo(status));
+        orderRepo.save(requireOrder(id).transitionTo(status));
     }
 
     public void cancel(int id) {
         Order order = details(id);
         Order cancelled = order.transitionTo(OrderStatus.CANCELLED);
         products.release(order.items(), order.userId());
-        state.orders.put(id, cancelled);
+        orderRepo.save(cancelled);
     }
 
     boolean hasPurchased(int userId, int productId) {
-        return state.orders.values().stream()
-                .anyMatch(
-                        order ->
-                                order.userId() == userId
-                                        && order.isPurchased()
-                                        && order.items().stream()
-                                                .anyMatch(item -> item.productId() == productId));
+        return orderRepo.hasPurchased(userId, productId);
     }
 }
