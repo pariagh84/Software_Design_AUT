@@ -2,6 +2,8 @@
 
 [Layer design and use cases](docs/layer-design.md) · [Phase 2 source](https://github.com/sooofi2004/Software_Design_AUT/tree/fd0c40b)
 
+[گزارش بررسی و نتایج آزمون](docs/verification-fa.md)
+
 The Persian console store retains the 36 stories in [the traceability table](docs/traceability-fa.md), including checkout, retryable simulated payment, inventory management and buyer reviews. Order cancellation is a separate menu path within checkout. The assignment calls for continuity in the Phase 2 repository. This separate repository imports its Java baseline at fd0c40b.
 
 ## Run
